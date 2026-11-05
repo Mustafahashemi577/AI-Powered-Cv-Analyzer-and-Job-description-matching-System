@@ -29,6 +29,7 @@ export class AuthService {
     return this.prisma.user.create({
       data: {
         ...dto,
+        email,
         password: hashedPassword,
         dob: dto.dob ? new Date(dto.dob) : undefined,
       },
@@ -51,7 +52,7 @@ export class AuthService {
 
     if (!match) throw invalid;
 
-    const payload = { sub: user.id, email: user.email };
+    const payload = { sub: user.id };
 
     const accessToken = await this.jwtService.signAsync(payload);
 
