@@ -3,11 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
 import type { Readable } from 'node:stream';
 
+const SIGNED_URL_EXPIRES_SECONDS = 5 * 60;
+
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly client: Client;
-
-  // Bucket names, so other files don't need to read the .env themselves
   readonly profilesBucket: string;
   readonly cvsBucket: string;
 
@@ -18,13 +18,13 @@ export class StorageService implements OnModuleInit {
       useSSL: config.get<string>('MINIO_USE_SSL') === 'true',
       accessKey: config.getOrThrow<string>('MINIO_ACCESS_KEY'),
       secretKey: config.getOrThrow<string>('MINIO_SECRET_KEY'),
+      region: 'us-east-1',
     });
 
     this.profilesBucket = config.getOrThrow<string>('MINIO_BUCKET_PROFILES');
     this.cvsBucket = config.getOrThrow<string>('MINIO_BUCKET_CVS');
   }
 
-  // Runs once when the server starts: create the buckets if they are missing
   async onModuleInit() {
     for (const bucket of [this.profilesBucket, this.cvsBucket]) {
       const exists = await this.client.bucketExists(bucket);
@@ -32,7 +32,6 @@ export class StorageService implements OnModuleInit {
     }
   }
 
-  // Save a file (for example the profile picture)
   async upload(
     bucket: string,
     objectName: string,
@@ -43,13 +42,17 @@ export class StorageService implements OnModuleInit {
       'Content-Type': contentType,
     });
   }
-
-  // Read a file back as a stream
+  getSignedUrl(bucket: string, objectName: string): Promise<string> {
+    return this.client.presignedGetObject(
+      bucket,
+      objectName,
+      SIGNED_URL_EXPIRES_SECONDS,
+    );
+  }
   getFile(bucket: string, objectName: string): Promise<Readable> {
     return this.client.getObject(bucket, objectName);
   }
 
-  // Remove a file
   async delete(bucket: string, objectName: string) {
     await this.client.removeObject(bucket, objectName);
   }

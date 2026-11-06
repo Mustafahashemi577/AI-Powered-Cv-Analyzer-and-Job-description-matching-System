@@ -51,7 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User'
+  User: 'User',
+  Attachment: 'Attachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -75,7 +76,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   verifiedAt: 'verifiedAt',
-  imageUrl: 'imageUrl',
+  profilePictureId: 'profilePictureId',
   firstName: 'firstName',
   lastName: 'lastName',
   dob: 'dob',
@@ -86,6 +87,20 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const AttachmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  attachmentType: 'attachmentType',
+  bucketName: 'bucketName',
+  objectKey: 'objectKey',
+  originalName: 'originalName',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

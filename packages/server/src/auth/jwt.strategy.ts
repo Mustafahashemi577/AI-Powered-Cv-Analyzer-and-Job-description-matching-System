@@ -9,9 +9,6 @@ import { ACCESS_TOKEN_COOKIE } from './auth.constants';
 export interface AuthenticatedUser {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  imageUrl: string | null;
 }
 
 function getTokenFromCookie(req: Request): string | null {
@@ -31,21 +28,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       secretOrKey: config.getOrThrow<string>('JWT_SECRET'),
     });
   }
-
   async validate(payload: { sub: string }): Promise<AuthenticatedUser> {
     const user = await this.prisma.user.findFirst({
       where: { id: payload.sub, deletedAt: null },
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        imageUrl: true,
-      },
+      select: { id: true, email: true },
     });
-
     if (!user) throw new UnauthorizedException();
-
     return user;
   }
 }

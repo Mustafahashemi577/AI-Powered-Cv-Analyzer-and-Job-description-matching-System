@@ -13,12 +13,17 @@ enum Gender {
   FEMALE
 }
 
+enum AttachmentType {
+  PROFILE_PICTURE
+  CV
+}
+
 model User {
   id         String    @id @default(uuid()) @db.Uuid
   email      String    @unique
   password   String
   verifiedAt DateTime? @map("verified_at")
-  imageUrl   String?   @map("image_url")
+  profilePictureId String?   @unique @map("profile_picture_id") @db.Uuid
   firstName  String    @map("first_name")
   lastName   String    @map("last_name")
   dob        DateTime? @db.Date
@@ -26,6 +31,25 @@ model User {
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @updatedAt @map("updated_at")
   deletedAt  DateTime? @map("deleted_at")
+  profilePicture Attachment?  @relation("ProfilePicture", fields: [profilePictureId], references: [id])
+  attachments    Attachment[] @relation("AttachmentOwner")
 
   @@map("users")
+}
+model Attachment {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  attachmentType AttachmentType @map("attachment_type")
+  bucketName     String         @map("bucket_name")
+  objectKey      String         @map("object_key")
+  originalName   String         @map("original_name")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  deletedAt      DateTime?      @map("deleted_at")
+
+  user          User  @relation("AttachmentOwner", fields: [userId], references: [id])
+  pictureOfUser User? @relation("ProfilePicture")
+
+  @@unique([bucketName, objectKey])
+  @@index([userId, attachmentType])
+  @@map("attachments")
 }

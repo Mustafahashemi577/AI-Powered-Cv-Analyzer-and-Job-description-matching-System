@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CookieOptions, Response } from 'express';
+import { UsersService } from '../users/users.service';
 import { ACCESS_TOKEN_COOKIE } from './auth.constants';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -19,8 +20,11 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthenticatedUser } from './jwt.strategy';
 
 const cookieOptions: CookieOptions = {
+  // JavaScript in the browser cannot read this cookie (protects against XSS)
   httpOnly: true,
+  // The browser does not send it on cross-site POST requests (protects against CSRF)
   sameSite: 'lax',
+  // In production the cookie is only sent over HTTPS
   secure: process.env.NODE_ENV === 'production',
 };
 
@@ -28,6 +32,7 @@ const cookieOptions: CookieOptions = {
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly usersService: UsersService,
     private readonly config: ConfigService,
   ) {}
 
@@ -45,7 +50,7 @@ export class AuthController {
   ) {
     const { token } = await this.authService.login(dto);
     const maxAge =
-      Number(this.config.get('JWT_EXPIRES_IN_SECONDS', 86400)) * 1000;
+      Number(this.config.getOrThrow<string>('JWT_EXPIRES_IN_SECONDS')) * 1000;
     res.cookie(ACCESS_TOKEN_COOKIE, token, { ...cookieOptions, maxAge });
     return { message: 'Logged in' };
   }
@@ -60,6 +65,6 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@Req() req: { user: AuthenticatedUser }) {
-    return req.user;
+    return this.usersService.getProfile(req.user.id);
   }
 }
