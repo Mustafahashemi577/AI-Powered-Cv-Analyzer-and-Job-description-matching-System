@@ -29,6 +29,8 @@ export type User = {
   email: string;
   firstName: string;
   lastName: string;
+  dob: string | null;
+  gender: Gender | null;
   imageUrl: string | null;
 };
 

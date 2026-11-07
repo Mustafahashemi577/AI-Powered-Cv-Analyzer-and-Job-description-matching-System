@@ -6,6 +6,7 @@ export type AuthContextValue = {
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   logout: () => Promise<void>;
+  setUser: (user: User) => void;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

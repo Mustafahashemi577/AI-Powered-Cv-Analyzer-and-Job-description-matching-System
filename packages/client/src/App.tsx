@@ -4,6 +4,8 @@ import SignupPage from "@/features/auth/pages/SignupPage";
 import ComingSoonPage from "@/features/dashboard/pages/ComingSoonPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import HomePage from "@/features/landing/pages/HomePage";
+import ProfilePage from "@/features/profile/pages/ProfilePage";
+import SettingsPage from "@/features/settings/pages/SettingsPage";
 import { Navigate, Route, Routes } from "react-router";
 import LoginPage from "./features/auth/pages/LoginPage";
 
@@ -36,11 +38,8 @@ export default function App() {
             path="/recommendations"
             element={<ComingSoonPage title="Recommendations" />}
           />
-          <Route path="/profile" element={<ComingSoonPage title="Profile" />} />
-          <Route
-            path="/settings"
-            element={<ComingSoonPage title="Settings" />}
-          />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 

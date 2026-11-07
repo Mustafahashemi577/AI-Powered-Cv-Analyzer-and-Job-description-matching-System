@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import type { LoginPayload, User } from "../api/auth.api";
@@ -7,13 +8,13 @@ import {
   logout as logoutRequest,
 } from "../api/auth.api";
 import { AuthContext } from "../context/AuthContext";
+const REFRESH_EVERY_MS = 4 * 60 * 1000;
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const isLoggedIn = user !== null;
 
-  // When the app opens, ask the server "who am I?"
-  // Success -> we are logged in. 401 -> nobody is logged in.
   useEffect(() => {
     getMe()
       .then(setUser)
@@ -21,18 +22,34 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const timer = setInterval(() => {
+      getMe()
+        .then(setUser)
+        .catch((error: unknown) => {
+          if (isAxiosError(error) && error.response?.status === 401) {
+            setUser(null);
+          }
+        });
+    }, REFRESH_EVERY_MS);
+
+    return () => clearInterval(timer);
+  }, [isLoggedIn]);
+
   const login = async (payload: LoginPayload) => {
-    await loginRequest(payload); // the server sets the cookie
-    setUser(await getMe()); // then we load the user
+    await loginRequest(payload);
+    setUser(await getMe());
   };
 
   const logout = async () => {
-    await logoutRequest(); // the server deletes the cookie
+    await logoutRequest();
     setUser(null);
   };
 
   return (
-    <AuthContext value={{ user, isLoading, login, logout }}>
+    <AuthContext value={{ user, isLoading, login, logout, setUser }}>
       {children}
     </AuthContext>
   );

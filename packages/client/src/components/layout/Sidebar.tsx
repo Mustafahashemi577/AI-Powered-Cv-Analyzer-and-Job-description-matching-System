@@ -1,3 +1,4 @@
+import Avatar from "@/components/common/Avatar";
 import { Button } from "@/components/ui/button";
 import type { User } from "@/features/auth/api/auth.api";
 import { BarChart3, LogOut, X } from "lucide-react";
@@ -43,27 +44,6 @@ function NavSection({
         ))}
       </nav>
     </div>
-  );
-}
-
-// Profile picture, or the user's initials until they upload one
-function Avatar({ user }: { user: User }) {
-  if (user.imageUrl) {
-    return (
-      <img
-        src={user.imageUrl}
-        alt=""
-        className="size-10 shrink-0 rounded-full object-cover"
-      />
-    );
-  }
-
-  const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
-
-  return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-medium uppercase text-primary">
-      {initials}
-    </span>
   );
 }
 
