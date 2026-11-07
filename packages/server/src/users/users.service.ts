@@ -12,6 +12,7 @@ import {
 } from './detect-image-type';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+
 const profileSelect = {
   id: true,
   email: true,
