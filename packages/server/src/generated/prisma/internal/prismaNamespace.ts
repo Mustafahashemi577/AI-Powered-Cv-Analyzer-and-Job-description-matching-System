@@ -398,7 +398,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
-  Attachment: 'Attachment'
+  Attachment: 'Attachment',
+  Cv: 'Cv'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "attachment"
+    modelProps: "user" | "attachment" | "cv"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +567,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Cv: {
+      payload: Prisma.$CvPayload<ExtArgs>
+      fields: Prisma.CvFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CvFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CvFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        findFirst: {
+          args: Prisma.CvFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CvFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        findMany: {
+          args: Prisma.CvFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>[]
+        }
+        create: {
+          args: Prisma.CvCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        createMany: {
+          args: Prisma.CvCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CvCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>[]
+        }
+        delete: {
+          args: Prisma.CvDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        update: {
+          args: Prisma.CvUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        deleteMany: {
+          args: Prisma.CvDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CvUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CvUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>[]
+        }
+        upsert: {
+          args: Prisma.CvUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CvPayload>
+        }
+        aggregate: {
+          args: Prisma.CvAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCv>
+        }
+        groupBy: {
+          args: Prisma.CvGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CvGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CvCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CvCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -630,11 +705,26 @@ export const AttachmentScalarFieldEnum = {
   bucketName: 'bucketName',
   objectKey: 'objectKey',
   originalName: 'originalName',
+  sizeBytes: 'sizeBytes',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const CvScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  attachmentId: 'attachmentId',
+  extractedText: 'extractedText',
+  status: 'status',
+  qualityScore: 'qualityScore',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type CvScalarFieldEnum = (typeof CvScalarFieldEnum)[keyof typeof CvScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -734,6 +824,34 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ProcessingStatus'
+ */
+export type EnumProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProcessingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ProcessingStatus[]'
+ */
+export type ListEnumProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProcessingStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -889,6 +1007,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   attachment?: Prisma.AttachmentOmit
+  cv?: Prisma.CvOmit
 }
 
 /* Types for Logging */

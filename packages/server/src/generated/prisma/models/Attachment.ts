@@ -20,8 +20,18 @@ export type AttachmentModel = runtime.Types.Result.DefaultSelection<Prisma.$Atta
 
 export type AggregateAttachment = {
   _count: AttachmentCountAggregateOutputType | null
+  _avg: AttachmentAvgAggregateOutputType | null
+  _sum: AttachmentSumAggregateOutputType | null
   _min: AttachmentMinAggregateOutputType | null
   _max: AttachmentMaxAggregateOutputType | null
+}
+
+export type AttachmentAvgAggregateOutputType = {
+  sizeBytes: number | null
+}
+
+export type AttachmentSumAggregateOutputType = {
+  sizeBytes: number | null
 }
 
 export type AttachmentMinAggregateOutputType = {
@@ -31,6 +41,7 @@ export type AttachmentMinAggregateOutputType = {
   bucketName: string | null
   objectKey: string | null
   originalName: string | null
+  sizeBytes: number | null
   createdAt: Date | null
   deletedAt: Date | null
 }
@@ -42,6 +53,7 @@ export type AttachmentMaxAggregateOutputType = {
   bucketName: string | null
   objectKey: string | null
   originalName: string | null
+  sizeBytes: number | null
   createdAt: Date | null
   deletedAt: Date | null
 }
@@ -53,11 +65,20 @@ export type AttachmentCountAggregateOutputType = {
   bucketName: number
   objectKey: number
   originalName: number
+  sizeBytes: number
   createdAt: number
   deletedAt: number
   _all: number
 }
 
+
+export type AttachmentAvgAggregateInputType = {
+  sizeBytes?: true
+}
+
+export type AttachmentSumAggregateInputType = {
+  sizeBytes?: true
+}
 
 export type AttachmentMinAggregateInputType = {
   id?: true
@@ -66,6 +87,7 @@ export type AttachmentMinAggregateInputType = {
   bucketName?: true
   objectKey?: true
   originalName?: true
+  sizeBytes?: true
   createdAt?: true
   deletedAt?: true
 }
@@ -77,6 +99,7 @@ export type AttachmentMaxAggregateInputType = {
   bucketName?: true
   objectKey?: true
   originalName?: true
+  sizeBytes?: true
   createdAt?: true
   deletedAt?: true
 }
@@ -88,6 +111,7 @@ export type AttachmentCountAggregateInputType = {
   bucketName?: true
   objectKey?: true
   originalName?: true
+  sizeBytes?: true
   createdAt?: true
   deletedAt?: true
   _all?: true
@@ -131,6 +155,18 @@ export type AttachmentAggregateArgs<ExtArgs extends runtime.Types.Extensions.Int
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AttachmentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AttachmentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AttachmentMinAggregateInputType
@@ -161,6 +197,8 @@ export type AttachmentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   _count?: AttachmentCountAggregateInputType | true
+  _avg?: AttachmentAvgAggregateInputType
+  _sum?: AttachmentSumAggregateInputType
   _min?: AttachmentMinAggregateInputType
   _max?: AttachmentMaxAggregateInputType
 }
@@ -172,9 +210,12 @@ export type AttachmentGroupByOutputType = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes: number
   createdAt: Date
   deletedAt: Date | null
   _count: AttachmentCountAggregateOutputType | null
+  _avg: AttachmentAvgAggregateOutputType | null
+  _sum: AttachmentSumAggregateOutputType | null
   _min: AttachmentMinAggregateOutputType | null
   _max: AttachmentMaxAggregateOutputType | null
 }
@@ -204,10 +245,12 @@ export type AttachmentWhereInput = {
   bucketName?: Prisma.StringFilter<"Attachment"> | string
   objectKey?: Prisma.StringFilter<"Attachment"> | string
   originalName?: Prisma.StringFilter<"Attachment"> | string
+  sizeBytes?: Prisma.IntFilter<"Attachment"> | number
   createdAt?: Prisma.DateTimeFilter<"Attachment"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Attachment"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   pictureOfUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  cv?: Prisma.XOR<Prisma.CvNullableScalarRelationFilter, Prisma.CvWhereInput> | null
 }
 
 export type AttachmentOrderByWithRelationInput = {
@@ -217,10 +260,12 @@ export type AttachmentOrderByWithRelationInput = {
   bucketName?: Prisma.SortOrder
   objectKey?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
+  sizeBytes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   pictureOfUser?: Prisma.UserOrderByWithRelationInput
+  cv?: Prisma.CvOrderByWithRelationInput
 }
 
 export type AttachmentWhereUniqueInput = Prisma.AtLeast<{
@@ -234,10 +279,12 @@ export type AttachmentWhereUniqueInput = Prisma.AtLeast<{
   bucketName?: Prisma.StringFilter<"Attachment"> | string
   objectKey?: Prisma.StringFilter<"Attachment"> | string
   originalName?: Prisma.StringFilter<"Attachment"> | string
+  sizeBytes?: Prisma.IntFilter<"Attachment"> | number
   createdAt?: Prisma.DateTimeFilter<"Attachment"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Attachment"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   pictureOfUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  cv?: Prisma.XOR<Prisma.CvNullableScalarRelationFilter, Prisma.CvWhereInput> | null
 }, "id" | "bucketName_objectKey">
 
 export type AttachmentOrderByWithAggregationInput = {
@@ -247,11 +294,14 @@ export type AttachmentOrderByWithAggregationInput = {
   bucketName?: Prisma.SortOrder
   objectKey?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
+  sizeBytes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AttachmentCountOrderByAggregateInput
+  _avg?: Prisma.AttachmentAvgOrderByAggregateInput
   _max?: Prisma.AttachmentMaxOrderByAggregateInput
   _min?: Prisma.AttachmentMinOrderByAggregateInput
+  _sum?: Prisma.AttachmentSumOrderByAggregateInput
 }
 
 export type AttachmentScalarWhereWithAggregatesInput = {
@@ -264,6 +314,7 @@ export type AttachmentScalarWhereWithAggregatesInput = {
   bucketName?: Prisma.StringWithAggregatesFilter<"Attachment"> | string
   objectKey?: Prisma.StringWithAggregatesFilter<"Attachment"> | string
   originalName?: Prisma.StringWithAggregatesFilter<"Attachment"> | string
+  sizeBytes?: Prisma.IntWithAggregatesFilter<"Attachment"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Attachment"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Attachment"> | Date | string | null
 }
@@ -274,10 +325,12 @@ export type AttachmentCreateInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutAttachmentsInput
   pictureOfUser?: Prisma.UserCreateNestedOneWithoutProfilePictureInput
+  cv?: Prisma.CvCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateInput = {
@@ -287,9 +340,11 @@ export type AttachmentUncheckedCreateInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
   pictureOfUser?: Prisma.UserUncheckedCreateNestedOneWithoutProfilePictureInput
+  cv?: Prisma.CvUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUpdateInput = {
@@ -298,10 +353,12 @@ export type AttachmentUpdateInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAttachmentsNestedInput
   pictureOfUser?: Prisma.UserUpdateOneWithoutProfilePictureNestedInput
+  cv?: Prisma.CvUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateInput = {
@@ -311,9 +368,11 @@ export type AttachmentUncheckedUpdateInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pictureOfUser?: Prisma.UserUncheckedUpdateOneWithoutProfilePictureNestedInput
+  cv?: Prisma.CvUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentCreateManyInput = {
@@ -323,6 +382,7 @@ export type AttachmentCreateManyInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -333,6 +393,7 @@ export type AttachmentUpdateManyMutationInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -344,6 +405,7 @@ export type AttachmentUncheckedUpdateManyInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -375,8 +437,13 @@ export type AttachmentCountOrderByAggregateInput = {
   bucketName?: Prisma.SortOrder
   objectKey?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
+  sizeBytes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type AttachmentAvgOrderByAggregateInput = {
+  sizeBytes?: Prisma.SortOrder
 }
 
 export type AttachmentMaxOrderByAggregateInput = {
@@ -386,6 +453,7 @@ export type AttachmentMaxOrderByAggregateInput = {
   bucketName?: Prisma.SortOrder
   objectKey?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
+  sizeBytes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -397,8 +465,18 @@ export type AttachmentMinOrderByAggregateInput = {
   bucketName?: Prisma.SortOrder
   objectKey?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
+  sizeBytes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type AttachmentSumOrderByAggregateInput = {
+  sizeBytes?: Prisma.SortOrder
+}
+
+export type AttachmentScalarRelationFilter = {
+  is?: Prisma.AttachmentWhereInput
+  isNot?: Prisma.AttachmentWhereInput
 }
 
 export type AttachmentCreateNestedOneWithoutPictureOfUserInput = {
@@ -463,15 +541,39 @@ export type EnumAttachmentTypeFieldUpdateOperationsInput = {
   set?: $Enums.AttachmentType
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type AttachmentCreateNestedOneWithoutCvInput = {
+  create?: Prisma.XOR<Prisma.AttachmentCreateWithoutCvInput, Prisma.AttachmentUncheckedCreateWithoutCvInput>
+  connectOrCreate?: Prisma.AttachmentCreateOrConnectWithoutCvInput
+  connect?: Prisma.AttachmentWhereUniqueInput
+}
+
+export type AttachmentUpdateOneRequiredWithoutCvNestedInput = {
+  create?: Prisma.XOR<Prisma.AttachmentCreateWithoutCvInput, Prisma.AttachmentUncheckedCreateWithoutCvInput>
+  connectOrCreate?: Prisma.AttachmentCreateOrConnectWithoutCvInput
+  upsert?: Prisma.AttachmentUpsertWithoutCvInput
+  connect?: Prisma.AttachmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AttachmentUpdateToOneWithWhereWithoutCvInput, Prisma.AttachmentUpdateWithoutCvInput>, Prisma.AttachmentUncheckedUpdateWithoutCvInput>
+}
+
 export type AttachmentCreateWithoutPictureOfUserInput = {
   id?: string
   attachmentType: $Enums.AttachmentType
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutAttachmentsInput
+  cv?: Prisma.CvCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateWithoutPictureOfUserInput = {
@@ -481,8 +583,10 @@ export type AttachmentUncheckedCreateWithoutPictureOfUserInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  cv?: Prisma.CvUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentCreateOrConnectWithoutPictureOfUserInput = {
@@ -496,9 +600,11 @@ export type AttachmentCreateWithoutUserInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
   pictureOfUser?: Prisma.UserCreateNestedOneWithoutProfilePictureInput
+  cv?: Prisma.CvCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateWithoutUserInput = {
@@ -507,9 +613,11 @@ export type AttachmentUncheckedCreateWithoutUserInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
   pictureOfUser?: Prisma.UserUncheckedCreateNestedOneWithoutProfilePictureInput
+  cv?: Prisma.CvUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentCreateOrConnectWithoutUserInput = {
@@ -539,9 +647,11 @@ export type AttachmentUpdateWithoutPictureOfUserInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAttachmentsNestedInput
+  cv?: Prisma.CvUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateWithoutPictureOfUserInput = {
@@ -551,8 +661,10 @@ export type AttachmentUncheckedUpdateWithoutPictureOfUserInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cv?: Prisma.CvUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUpsertWithWhereUniqueWithoutUserInput = {
@@ -581,8 +693,77 @@ export type AttachmentScalarWhereInput = {
   bucketName?: Prisma.StringFilter<"Attachment"> | string
   objectKey?: Prisma.StringFilter<"Attachment"> | string
   originalName?: Prisma.StringFilter<"Attachment"> | string
+  sizeBytes?: Prisma.IntFilter<"Attachment"> | number
   createdAt?: Prisma.DateTimeFilter<"Attachment"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Attachment"> | Date | string | null
+}
+
+export type AttachmentCreateWithoutCvInput = {
+  id?: string
+  attachmentType: $Enums.AttachmentType
+  bucketName: string
+  objectKey: string
+  originalName: string
+  sizeBytes?: number
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutAttachmentsInput
+  pictureOfUser?: Prisma.UserCreateNestedOneWithoutProfilePictureInput
+}
+
+export type AttachmentUncheckedCreateWithoutCvInput = {
+  id?: string
+  userId: string
+  attachmentType: $Enums.AttachmentType
+  bucketName: string
+  objectKey: string
+  originalName: string
+  sizeBytes?: number
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  pictureOfUser?: Prisma.UserUncheckedCreateNestedOneWithoutProfilePictureInput
+}
+
+export type AttachmentCreateOrConnectWithoutCvInput = {
+  where: Prisma.AttachmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttachmentCreateWithoutCvInput, Prisma.AttachmentUncheckedCreateWithoutCvInput>
+}
+
+export type AttachmentUpsertWithoutCvInput = {
+  update: Prisma.XOR<Prisma.AttachmentUpdateWithoutCvInput, Prisma.AttachmentUncheckedUpdateWithoutCvInput>
+  create: Prisma.XOR<Prisma.AttachmentCreateWithoutCvInput, Prisma.AttachmentUncheckedCreateWithoutCvInput>
+  where?: Prisma.AttachmentWhereInput
+}
+
+export type AttachmentUpdateToOneWithWhereWithoutCvInput = {
+  where?: Prisma.AttachmentWhereInput
+  data: Prisma.XOR<Prisma.AttachmentUpdateWithoutCvInput, Prisma.AttachmentUncheckedUpdateWithoutCvInput>
+}
+
+export type AttachmentUpdateWithoutCvInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attachmentType?: Prisma.EnumAttachmentTypeFieldUpdateOperationsInput | $Enums.AttachmentType
+  bucketName?: Prisma.StringFieldUpdateOperationsInput | string
+  objectKey?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutAttachmentsNestedInput
+  pictureOfUser?: Prisma.UserUpdateOneWithoutProfilePictureNestedInput
+}
+
+export type AttachmentUncheckedUpdateWithoutCvInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  attachmentType?: Prisma.EnumAttachmentTypeFieldUpdateOperationsInput | $Enums.AttachmentType
+  bucketName?: Prisma.StringFieldUpdateOperationsInput | string
+  objectKey?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pictureOfUser?: Prisma.UserUncheckedUpdateOneWithoutProfilePictureNestedInput
 }
 
 export type AttachmentCreateManyUserInput = {
@@ -591,6 +772,7 @@ export type AttachmentCreateManyUserInput = {
   bucketName: string
   objectKey: string
   originalName: string
+  sizeBytes?: number
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -601,9 +783,11 @@ export type AttachmentUpdateWithoutUserInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pictureOfUser?: Prisma.UserUpdateOneWithoutProfilePictureNestedInput
+  cv?: Prisma.CvUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateWithoutUserInput = {
@@ -612,9 +796,11 @@ export type AttachmentUncheckedUpdateWithoutUserInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pictureOfUser?: Prisma.UserUncheckedUpdateOneWithoutProfilePictureNestedInput
+  cv?: Prisma.CvUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateManyWithoutUserInput = {
@@ -623,6 +809,7 @@ export type AttachmentUncheckedUpdateManyWithoutUserInput = {
   bucketName?: Prisma.StringFieldUpdateOperationsInput | string
   objectKey?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -636,10 +823,12 @@ export type AttachmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   bucketName?: boolean
   objectKey?: boolean
   originalName?: boolean
+  sizeBytes?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   pictureOfUser?: boolean | Prisma.Attachment$pictureOfUserArgs<ExtArgs>
+  cv?: boolean | Prisma.Attachment$cvArgs<ExtArgs>
 }, ExtArgs["result"]["attachment"]>
 
 export type AttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -649,6 +838,7 @@ export type AttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   bucketName?: boolean
   objectKey?: boolean
   originalName?: boolean
+  sizeBytes?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -661,6 +851,7 @@ export type AttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   bucketName?: boolean
   objectKey?: boolean
   originalName?: boolean
+  sizeBytes?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -673,14 +864,16 @@ export type AttachmentSelectScalar = {
   bucketName?: boolean
   objectKey?: boolean
   originalName?: boolean
+  sizeBytes?: boolean
   createdAt?: boolean
   deletedAt?: boolean
 }
 
-export type AttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "attachmentType" | "bucketName" | "objectKey" | "originalName" | "createdAt" | "deletedAt", ExtArgs["result"]["attachment"]>
+export type AttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "attachmentType" | "bucketName" | "objectKey" | "originalName" | "sizeBytes" | "createdAt" | "deletedAt", ExtArgs["result"]["attachment"]>
 export type AttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   pictureOfUser?: boolean | Prisma.Attachment$pictureOfUserArgs<ExtArgs>
+  cv?: boolean | Prisma.Attachment$cvArgs<ExtArgs>
 }
 export type AttachmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -694,6 +887,7 @@ export type $AttachmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     pictureOfUser: Prisma.$UserPayload<ExtArgs> | null
+    cv: Prisma.$CvPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -702,6 +896,7 @@ export type $AttachmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     bucketName: string
     objectKey: string
     originalName: string
+    sizeBytes: number
     createdAt: Date
     deletedAt: Date | null
   }, ExtArgs["result"]["attachment"]>
@@ -1100,6 +1295,7 @@ export interface Prisma__AttachmentClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   pictureOfUser<T extends Prisma.Attachment$pictureOfUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attachment$pictureOfUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  cv<T extends Prisma.Attachment$cvArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attachment$cvArgs<ExtArgs>>): Prisma.Prisma__CvClient<runtime.Types.Result.GetResult<Prisma.$CvPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1135,6 +1331,7 @@ export interface AttachmentFieldRefs {
   readonly bucketName: Prisma.FieldRef<"Attachment", 'String'>
   readonly objectKey: Prisma.FieldRef<"Attachment", 'String'>
   readonly originalName: Prisma.FieldRef<"Attachment", 'String'>
+  readonly sizeBytes: Prisma.FieldRef<"Attachment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Attachment", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Attachment", 'DateTime'>
 }
@@ -1554,6 +1751,25 @@ export type Attachment$pictureOfUserArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Attachment.cv
+ */
+export type Attachment$cvArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Cv
+   */
+  select?: Prisma.CvSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Cv
+   */
+  omit?: Prisma.CvOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CvInclude<ExtArgs> | null
+  where?: Prisma.CvWhereInput
 }
 
 /**

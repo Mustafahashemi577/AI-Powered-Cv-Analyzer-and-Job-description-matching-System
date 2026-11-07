@@ -49,3 +49,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type Attachment = Prisma.AttachmentModel
+/**
+ * Model Cv
+ * 
+ */
+export type Cv = Prisma.CvModel

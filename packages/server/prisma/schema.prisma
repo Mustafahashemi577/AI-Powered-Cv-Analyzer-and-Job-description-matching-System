@@ -18,6 +18,12 @@ enum AttachmentType {
   CV
 }
 
+enum ProcessingStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id         String    @id @default(uuid()) @db.Uuid
   email      String    @unique
@@ -33,9 +39,12 @@ model User {
   deletedAt  DateTime? @map("deleted_at")
   profilePicture Attachment?  @relation("ProfilePicture", fields: [profilePictureId], references: [id])
   attachments    Attachment[] @relation("AttachmentOwner")
+  cvs  Cv[]
 
   @@map("users")
 }
+
+
 model Attachment {
   id             String         @id @default(uuid()) @db.Uuid
   userId         String         @map("user_id") @db.Uuid
@@ -43,13 +52,32 @@ model Attachment {
   bucketName     String         @map("bucket_name")
   objectKey      String         @map("object_key")
   originalName   String         @map("original_name")
+  sizeBytes      Int            @default(0) @map("size_bytes")
   createdAt      DateTime       @default(now()) @map("created_at")
   deletedAt      DateTime?      @map("deleted_at")
 
   user          User  @relation("AttachmentOwner", fields: [userId], references: [id])
   pictureOfUser User? @relation("ProfilePicture")
+  cv            Cv?
 
   @@unique([bucketName, objectKey])
   @@index([userId, attachmentType])
   @@map("attachments")
+}
+
+model Cv {
+  id            String           @id @default(uuid()) @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  attachmentId  String           @unique @map("attachment_id") @db.Uuid
+  extractedText String           @map("extracted_text")
+  status        ProcessingStatus @default(PROCESSING)
+  qualityScore  Int?             @map("quality_score") @db.SmallInt
+  createdAt     DateTime         @default(now()) @map("created_at")
+  deletedAt     DateTime?        @map("deleted_at")
+
+  user       User       @relation(fields: [userId], references: [id])
+  attachment Attachment @relation(fields: [attachmentId], references: [id])
+
+  @@index([userId])
+  @@map("cvs")
 }

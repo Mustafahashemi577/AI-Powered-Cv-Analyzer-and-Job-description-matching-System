@@ -23,3 +23,12 @@ export const AttachmentType = {
 } as const
 
 export type AttachmentType = (typeof AttachmentType)[keyof typeof AttachmentType]
+
+
+export const ProcessingStatus = {
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type ProcessingStatus = (typeof ProcessingStatus)[keyof typeof ProcessingStatus]
