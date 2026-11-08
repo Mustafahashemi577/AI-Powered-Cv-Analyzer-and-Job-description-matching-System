@@ -1,6 +1,7 @@
 import AppLayout from "@/components/layout/AppLayout";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import SignupPage from "@/features/auth/pages/SignupPage";
+import CvsPage from "@/features/cvs/pages/CvsPage";
 import ComingSoonPage from "@/features/dashboard/pages/ComingSoonPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import HomePage from "@/features/landing/pages/HomePage";
@@ -21,7 +22,7 @@ export default function App() {
         {/* ...and is shown inside the sidebar layout */}
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/cvs" element={<ComingSoonPage title="My CVs" />} />
+          <Route path="/cvs" element={<CvsPage />} />
           <Route
             path="/jobs"
             element={<ComingSoonPage title="Job Descriptions" />}

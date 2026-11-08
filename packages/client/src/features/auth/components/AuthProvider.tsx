@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -8,13 +9,18 @@ import {
   logout as logoutRequest,
 } from "../api/auth.api";
 import { AuthContext } from "../context/AuthContext";
+
+// The picture link is valid for 5 minutes, so we ask for a fresh one every 4
 const REFRESH_EVERY_MS = 4 * 60 * 1000;
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const isLoggedIn = user !== null;
 
+  // When the app opens, ask the server "who am I?"
+  // Success -> we are logged in. 401 -> nobody is logged in.
   useEffect(() => {
     getMe()
       .then(setUser)
@@ -22,6 +28,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
+  // When nobody is logged in, forget all cached data,
+  // so the next person to log in never sees it
+  useEffect(() => {
+    if (!isLoggedIn) queryClient.clear();
+  }, [isLoggedIn, queryClient]);
+
+  // While logged in, ask again every 4 minutes to keep the picture link fresh
   useEffect(() => {
     if (!isLoggedIn) return;
 
@@ -29,6 +42,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       getMe()
         .then(setUser)
         .catch((error: unknown) => {
+          // The session has ended: ProtectedRoute will show the login page
           if (isAxiosError(error) && error.response?.status === 401) {
             setUser(null);
           }
@@ -39,12 +53,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [isLoggedIn]);
 
   const login = async (payload: LoginPayload) => {
-    await loginRequest(payload);
-    setUser(await getMe());
+    await loginRequest(payload); // the server sets the cookie
+    setUser(await getMe()); // then we load the user
   };
 
   const logout = async () => {
-    await logoutRequest();
+    await logoutRequest(); // the server deletes the cookie
     setUser(null);
   };
 

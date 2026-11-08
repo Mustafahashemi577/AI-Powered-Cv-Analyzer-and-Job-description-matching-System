@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../generated/prisma/client';
 import { AttachmentType } from '../generated/prisma/enums';
@@ -6,8 +10,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { FileUpload } from '../storage/file-upload';
 import { StorageService } from '../storage/storage.service';
 import { CV_CONTENT_TYPES, detectCvFileType, extractCvText } from './cv-text';
+import { ListCvsQueryDto } from './dto/list-cvs-query.dto';
 
 const MIN_TEXT_LENGTH = 50;
+
 const cvSelect = {
   id: true,
   status: true,
@@ -49,7 +55,6 @@ export class CvsService {
       throw new BadRequestException('Only PDF or DOCX files are allowed');
     }
 
-    // 2. Read the text inside. A file that cannot be read is rejected.
     let text: string;
     try {
       text = await extractCvText(file.buffer, fileType);
@@ -65,10 +70,8 @@ export class CvsService {
     }
 
     const bucket = this.storage.cvsBucket;
-    // We choose the stored name ourselves, never the user's file name
     const objectKey = `${userId}/${randomUUID()}.${fileType}`;
 
-    // 3. Save the file in MinIO
     await this.storage.upload(
       bucket,
       objectKey,
@@ -76,7 +79,6 @@ export class CvsService {
       CV_CONTENT_TYPES[fileType],
     );
 
-    // 4. Save the file's row and the CV's row together
     try {
       const cv = await this.prisma.cv.create({
         data: {
@@ -97,9 +99,74 @@ export class CvsService {
       });
       return toCvSummary(cv);
     } catch (error) {
-      // The database failed: remove the file we just uploaded
       await this.storage.delete(bucket, objectKey);
       throw error;
     }
+  }
+
+  async list(userId: string, query: ListCvsQueryDto) {
+    const cvs = await this.prisma.cv.findMany({
+      where: {
+        userId,
+        deletedAt: null,
+        attachment: {
+          originalName: query.search
+            ? { contains: query.search, mode: 'insensitive' }
+            : undefined,
+          objectKey: query.type
+            ? { endsWith: `.${query.type.toLowerCase()}` }
+            : undefined,
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: cvSelect,
+    });
+
+    return cvs.map(toCvSummary);
+  }
+
+  async getLink(userId: string, cvId: string) {
+    const cv = await this.findOwnedCv(userId, cvId);
+    const url = await this.storage.getSignedUrl(
+      cv.attachment.bucketName,
+      cv.attachment.objectKey,
+    );
+    return { url };
+  }
+
+  async remove(userId: string, cvId: string) {
+    const cv = await this.findOwnedCv(userId, cvId);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.cv.update({
+        where: { id: cv.id },
+        data: { deletedAt: now, extractedText: '' },
+      }),
+      this.prisma.attachment.update({
+        where: { id: cv.attachmentId },
+        data: { deletedAt: now },
+      }),
+    ]);
+
+    await this.storage.delete(
+      cv.attachment.bucketName,
+      cv.attachment.objectKey,
+    );
+  }
+
+  private async findOwnedCv(userId: string, cvId: string) {
+    const cv = await this.prisma.cv.findFirst({
+      where: { id: cvId, userId, deletedAt: null },
+      select: {
+        id: true,
+        attachmentId: true,
+        attachment: { select: { bucketName: true, objectKey: true } },
+      },
+    });
+
+    if (!cv) throw new NotFoundException('CV not found');
+
+    return cv;
   }
 }
