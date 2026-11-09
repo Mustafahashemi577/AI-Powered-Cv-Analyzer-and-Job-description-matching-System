@@ -53,7 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Attachment: 'Attachment',
-  Cv: 'Cv'
+  Cv: 'Cv',
+  JobDescription: 'JobDescription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -117,6 +118,21 @@ export const CvScalarFieldEnum = {
 } as const
 
 export type CvScalarFieldEnum = (typeof CvScalarFieldEnum)[keyof typeof CvScalarFieldEnum]
+
+
+export const JobDescriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  company: 'company',
+  location: 'location',
+  description: 'description',
+  requiredSkills: 'requiredSkills',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type JobDescriptionScalarFieldEnum = (typeof JobDescriptionScalarFieldEnum)[keyof typeof JobDescriptionScalarFieldEnum]
 
 
 export const SortOrder = {

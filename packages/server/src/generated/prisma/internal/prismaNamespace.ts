@@ -399,7 +399,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   Attachment: 'Attachment',
-  Cv: 'Cv'
+  Cv: 'Cv',
+  JobDescription: 'JobDescription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "attachment" | "cv"
+    modelProps: "user" | "attachment" | "cv" | "jobDescription"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -641,6 +642,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    JobDescription: {
+      payload: Prisma.$JobDescriptionPayload<ExtArgs>
+      fields: Prisma.JobDescriptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JobDescriptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JobDescriptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        findFirst: {
+          args: Prisma.JobDescriptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JobDescriptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        findMany: {
+          args: Prisma.JobDescriptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>[]
+        }
+        create: {
+          args: Prisma.JobDescriptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        createMany: {
+          args: Prisma.JobDescriptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JobDescriptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>[]
+        }
+        delete: {
+          args: Prisma.JobDescriptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        update: {
+          args: Prisma.JobDescriptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.JobDescriptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JobDescriptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JobDescriptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.JobDescriptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobDescriptionPayload>
+        }
+        aggregate: {
+          args: Prisma.JobDescriptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJobDescription>
+        }
+        groupBy: {
+          args: Prisma.JobDescriptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobDescriptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JobDescriptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobDescriptionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -725,6 +800,21 @@ export const CvScalarFieldEnum = {
 } as const
 
 export type CvScalarFieldEnum = (typeof CvScalarFieldEnum)[keyof typeof CvScalarFieldEnum]
+
+
+export const JobDescriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  company: 'company',
+  location: 'location',
+  description: 'description',
+  requiredSkills: 'requiredSkills',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type JobDescriptionScalarFieldEnum = (typeof JobDescriptionScalarFieldEnum)[keyof typeof JobDescriptionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1008,6 +1098,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   attachment?: Prisma.AttachmentOmit
   cv?: Prisma.CvOmit
+  jobDescription?: Prisma.JobDescriptionOmit
 }
 
 /* Types for Logging */

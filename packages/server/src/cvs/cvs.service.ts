@@ -12,8 +12,10 @@ import { StorageService } from '../storage/storage.service';
 import { CV_CONTENT_TYPES, detectCvFileType, extractCvText } from './cv-text';
 import { ListCvsQueryDto } from './dto/list-cvs-query.dto';
 
+// A CV with less text than this is probably a scan or an empty file
 const MIN_TEXT_LENGTH = 50;
 
+// What the My CVs page needs for each CV
 const cvSelect = {
   id: true,
   status: true,
@@ -30,6 +32,7 @@ function toCvSummary(cv: CvRow) {
   return {
     id: cv.id,
     fileName: cv.attachment.originalName,
+    // Taken from the name WE gave the stored file, not from the user's file name
     fileType: cv.attachment.objectKey.endsWith('.pdf') ? 'PDF' : 'DOCX',
     sizeBytes: cv.attachment.sizeBytes,
     status: cv.status,
@@ -50,11 +53,13 @@ export class CvsService {
       throw new BadRequestException('Please choose a PDF or DOCX file');
     }
 
+    // 1. Look at the real content of the file, not at its name
     const fileType = detectCvFileType(file.buffer);
     if (!fileType) {
       throw new BadRequestException('Only PDF or DOCX files are allowed');
     }
 
+    // 2. Read the text inside. A file that cannot be read is rejected.
     let text: string;
     try {
       text = await extractCvText(file.buffer, fileType);
@@ -70,8 +75,10 @@ export class CvsService {
     }
 
     const bucket = this.storage.cvsBucket;
+    // We choose the stored name ourselves, never the user's file name
     const objectKey = `${userId}/${randomUUID()}.${fileType}`;
 
+    // 3. Save the file in MinIO
     await this.storage.upload(
       bucket,
       objectKey,
@@ -79,6 +86,7 @@ export class CvsService {
       CV_CONTENT_TYPES[fileType],
     );
 
+    // 4. Save the file's row and the CV's row together
     try {
       const cv = await this.prisma.cv.create({
         data: {
@@ -99,17 +107,20 @@ export class CvsService {
       });
       return toCvSummary(cv);
     } catch (error) {
+      // The database failed: remove the file we just uploaded
       await this.storage.delete(bucket, objectKey);
       throw error;
     }
   }
 
+  // The user's CVs, newest first. Optional search by file name and filter by type.
   async list(userId: string, query: ListCvsQueryDto) {
     const cvs = await this.prisma.cv.findMany({
       where: {
         userId,
         deletedAt: null,
         attachment: {
+          // A filter that is undefined is simply ignored
           originalName: query.search
             ? { contains: query.search, mode: 'insensitive' }
             : undefined,
@@ -125,11 +136,14 @@ export class CvsService {
     return cvs.map(toCvSummary);
   }
 
-  async getLink(userId: string, cvId: string) {
+  // A temporary link (valid 5 minutes) to the CV file.
+  // With asDownload, the browser saves it under its original file name.
+  async getLink(userId: string, cvId: string, asDownload = false) {
     const cv = await this.findOwnedCv(userId, cvId);
     const url = await this.storage.getSignedUrl(
       cv.attachment.bucketName,
       cv.attachment.objectKey,
+      asDownload ? cv.attachment.originalName : undefined,
     );
     return { url };
   }
@@ -138,6 +152,7 @@ export class CvsService {
     const cv = await this.findOwnedCv(userId, cvId);
     const now = new Date();
 
+    // 1. Mark both rows as deleted and erase the CV's text, in one step
     await this.prisma.$transaction([
       this.prisma.cv.update({
         where: { id: cv.id },
@@ -149,19 +164,23 @@ export class CvsService {
       }),
     ]);
 
+    // 2. Remove the file itself
     await this.storage.delete(
       cv.attachment.bucketName,
       cv.attachment.objectKey,
     );
   }
 
+  // Finds a CV that belongs to this user. Anything else is "not found".
   private async findOwnedCv(userId: string, cvId: string) {
     const cv = await this.prisma.cv.findFirst({
       where: { id: cvId, userId, deletedAt: null },
       select: {
         id: true,
         attachmentId: true,
-        attachment: { select: { bucketName: true, objectKey: true } },
+        attachment: {
+          select: { bucketName: true, objectKey: true, originalName: true },
+        },
       },
     });
 

@@ -40,6 +40,7 @@ model User {
   profilePicture Attachment?  @relation("ProfilePicture", fields: [profilePictureId], references: [id])
   attachments    Attachment[] @relation("AttachmentOwner")
   cvs  Cv[]
+  jobDescriptions JobDescription[]
 
   @@map("users")
 }
@@ -80,4 +81,23 @@ model Cv {
 
   @@index([userId])
   @@map("cvs")
+}
+
+model JobDescription {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  title          String
+  company        String?
+  location       String?
+  // The full posting, pasted by the user
+  description    String
+  // The user's must-have skills. Can be empty.
+  requiredSkills String[]  @default([]) @map("required_skills")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("job_descriptions")
 }

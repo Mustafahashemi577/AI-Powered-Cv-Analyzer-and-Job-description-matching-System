@@ -22,13 +22,16 @@ import { ListCvsQueryDto } from './dto/list-cvs-query.dto';
 
 type AuthRequest = { user: AuthenticatedUser };
 
+// The largest CV we accept: 5 MB
 const MAX_CV_SIZE = 5 * 1024 * 1024;
 
+// Every route here needs a logged-in user
 @UseGuards(JwtAuthGuard)
 @Controller('cvs')
 export class CvsController {
   constructor(private readonly cvsService: CvsService) {}
 
+  // The form field that holds the file must be named "file"
   @Post()
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: MAX_CV_SIZE } }),
@@ -45,9 +48,19 @@ export class CvsController {
     return this.cvsService.list(req.user.id, query);
   }
 
+  // A link to open the CV in the browser
   @Get(':id/link')
   getLink(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
     return this.cvsService.getLink(req.user.id, id);
+  }
+
+  // A link that saves the CV under its original file name
+  @Get(':id/download-link')
+  getDownloadLink(
+    @Req() req: AuthRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.cvsService.getLink(req.user.id, id, true);
   }
 
   @Delete(':id')

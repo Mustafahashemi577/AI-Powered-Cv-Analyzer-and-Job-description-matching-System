@@ -1,3 +1,4 @@
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -5,8 +6,9 @@ import { isAxiosError } from "axios";
 import { Plus, Search } from "lucide-react";
 import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import type { Cv, CvFilters } from "../api/cvs.api";
-import { getCvLink } from "../api/cvs.api";
+import { getCvDownloadLink, getCvLink } from "../api/cvs.api";
 import CvCard from "../components/CvCard";
 import { useCvs, useDeleteCv, useUploadCv } from "../hooks/useCvs";
 
@@ -27,9 +29,12 @@ function getUploadError(error: unknown) {
 }
 
 export default function CvsPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [type, setType] = useState<CvFilters["type"]>("");
   const [message, setMessage] = useState(""); // error text for the user
+  // The CV the user is about to delete. While it is set, the dialog is open.
+  const [cvToDelete, setCvToDelete] = useState<Cv | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   // The search is sent 300 ms after the user stops typing
@@ -88,13 +93,32 @@ export default function CvsPage() {
     }
   };
 
-  const handleDelete = (cv: Cv) => {
-    if (!window.confirm(`Delete ${cv.fileName}? This cannot be undone.`))
-      return;
+  // Goes to the Analyze page with this CV already chosen
+  const handleAnalyze = (cv: Cv) => {
+    navigate(`/analyze?cvId=${cv.id}`);
+  };
+
+  const handleDownload = async (cv: Cv) => {
+    setMessage("");
+    try {
+      // The link tells the browser to save the file, so this page stays open
+      window.location.assign(await getCvDownloadLink(cv.id));
+    } catch {
+      setMessage("Could not download the CV. Please try again.");
+    }
+  };
+
+  // The user confirmed in the dialog: delete the CV
+  const confirmDelete = () => {
+    if (!cvToDelete) return;
 
     setMessage("");
-    remove.mutate(cv.id, {
-      onError: () => setMessage("Could not delete the CV. Please try again."),
+    remove.mutate(cvToDelete.id, {
+      onSuccess: () => setCvToDelete(null),
+      onError: () => {
+        setCvToDelete(null);
+        setMessage("Could not delete the CV. Please try again.");
+      },
     });
   };
 
@@ -184,11 +208,23 @@ export default function CvsPage() {
               key={cv.id}
               cv={cv}
               onView={handleView}
-              onDelete={handleDelete}
+              onAnalyze={handleAnalyze}
+              onDownload={handleDownload}
+              onDelete={setCvToDelete}
             />
           ))}
         </div>
       )}
+
+      {/* Asks for confirmation before deleting */}
+      <ConfirmDialog
+        open={cvToDelete !== null}
+        title="Delete this CV?"
+        description={`${cvToDelete?.fileName ?? "This CV"} and the text we extracted from it will be deleted permanently. This cannot be undone.`}
+        isLoading={remove.isPending}
+        onConfirm={confirmDelete}
+        onCancel={() => setCvToDelete(null)}
+      />
     </div>
   );
 }

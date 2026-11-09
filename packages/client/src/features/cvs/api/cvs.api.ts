@@ -41,6 +41,12 @@ export async function getCvLink(id: string) {
   return data.url;
 }
 
+// A temporary link that makes the browser save the file under its original name
+export async function getCvDownloadLink(id: string) {
+  const { data } = await api.get<{ url: string }>(`/cvs/${id}/download-link`);
+  return data.url;
+}
+
 export async function deleteCv(id: string) {
   await api.delete(`/cvs/${id}`);
 }

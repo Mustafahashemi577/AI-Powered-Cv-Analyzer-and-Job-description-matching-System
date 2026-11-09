@@ -32,3 +32,8 @@ export type Attachment = Prisma.AttachmentModel
  * 
  */
 export type Cv = Prisma.CvModel
+/**
+ * Model JobDescription
+ * 
+ */
+export type JobDescription = Prisma.JobDescriptionModel
