@@ -4,6 +4,9 @@ import SignupPage from "@/features/auth/pages/SignupPage";
 import CvsPage from "@/features/cvs/pages/CvsPage";
 import ComingSoonPage from "@/features/dashboard/pages/ComingSoonPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
+import JobDetailPage from "@/features/jobs/pages/JobDetailPage";
+import JobsPage from "@/features/jobs/pages/JobsPage";
+import NewJobPage from "@/features/jobs/pages/NewJobPage";
 import HomePage from "@/features/landing/pages/HomePage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import SettingsPage from "@/features/settings/pages/SettingsPage";
@@ -23,10 +26,9 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/cvs" element={<CvsPage />} />
-          <Route
-            path="/jobs"
-            element={<ComingSoonPage title="Job Descriptions" />}
-          />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/new" element={<NewJobPage />} />
+          <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route
             path="/analyze"
             element={<ComingSoonPage title="Analyze CV" />}
