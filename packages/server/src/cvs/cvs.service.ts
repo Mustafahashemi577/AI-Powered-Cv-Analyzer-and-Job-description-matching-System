@@ -152,8 +152,8 @@ export class CvsService {
     const cv = await this.findOwnedCv(userId, cvId);
     const now = new Date();
 
-    // 1. Mark both rows as deleted and erase the CV's text, in one step
     await this.prisma.$transaction([
+      this.prisma.analysis.deleteMany({ where: { cvId: cv.id } }),
       this.prisma.cv.update({
         where: { id: cv.id },
         data: { deletedAt: now, extractedText: '' },
@@ -164,7 +164,6 @@ export class CvsService {
       }),
     ]);
 
-    // 2. Remove the file itself
     await this.storage.delete(
       cv.attachment.bucketName,
       cv.attachment.objectKey,

@@ -5,6 +5,7 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { CvsModule } from './cvs/cvs.module';
 import { JobsModule } from './jobs/jobs.module';
+import { OpenAiModule } from './openai/openai.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StorageModule } from './storage/storage.module';
 import { UsersModule } from './users/users.module';
@@ -14,6 +15,7 @@ import { UsersModule } from './users/users.module';
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     StorageModule,
+    OpenAiModule,
     AuthModule,
     UsersModule,
     CvsModule,

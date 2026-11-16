@@ -32,3 +32,39 @@ export const ProcessingStatus = {
 } as const
 
 export type ProcessingStatus = (typeof ProcessingStatus)[keyof typeof ProcessingStatus]
+
+
+export const AnalysisStage = {
+  EXTRACTING: 'EXTRACTING',
+  SKILLS: 'SKILLS',
+  COMPARING: 'COMPARING',
+  RECOMMENDATIONS: 'RECOMMENDATIONS'
+} as const
+
+export type AnalysisStage = (typeof AnalysisStage)[keyof typeof AnalysisStage]
+
+
+export const SkillImportance = {
+  MUST_HAVE: 'MUST_HAVE',
+  NICE_TO_HAVE: 'NICE_TO_HAVE'
+} as const
+
+export type SkillImportance = (typeof SkillImportance)[keyof typeof SkillImportance]
+
+
+export const SkillResult = {
+  EXACT: 'EXACT',
+  RELATED: 'RELATED',
+  MISSING: 'MISSING'
+} as const
+
+export type SkillResult = (typeof SkillResult)[keyof typeof SkillResult]
+
+
+export const Severity = {
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW'
+} as const
+
+export type Severity = (typeof Severity)[keyof typeof Severity]

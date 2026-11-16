@@ -59,3 +59,23 @@ export type Cv = Prisma.CvModel
  * 
  */
 export type JobDescription = Prisma.JobDescriptionModel
+/**
+ * Model Analysis
+ * 
+ */
+export type Analysis = Prisma.AnalysisModel
+/**
+ * Model AnalysisScore
+ * 
+ */
+export type AnalysisScore = Prisma.AnalysisScoreModel
+/**
+ * Model AnalysisSkill
+ * 
+ */
+export type AnalysisSkill = Prisma.AnalysisSkillModel
+/**
+ * Model Recommendation
+ * 
+ */
+export type Recommendation = Prisma.RecommendationModel

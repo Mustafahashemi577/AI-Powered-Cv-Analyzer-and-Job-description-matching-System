@@ -54,6 +54,7 @@ export type JobDescriptionCountAggregateOutputType = {
   location: number
   description: number
   requiredSkills: number
+  parsedData: number
   createdAt: number
   deletedAt: number
   _all: number
@@ -90,6 +91,7 @@ export type JobDescriptionCountAggregateInputType = {
   location?: true
   description?: true
   requiredSkills?: true
+  parsedData?: true
   createdAt?: true
   deletedAt?: true
   _all?: true
@@ -175,6 +177,7 @@ export type JobDescriptionGroupByOutputType = {
   location: string | null
   description: string
   requiredSkills: string[]
+  parsedData: runtime.JsonValue | null
   createdAt: Date
   deletedAt: Date | null
   _count: JobDescriptionCountAggregateOutputType | null
@@ -208,9 +211,11 @@ export type JobDescriptionWhereInput = {
   location?: Prisma.StringNullableFilter<"JobDescription"> | string | null
   description?: Prisma.StringFilter<"JobDescription"> | string
   requiredSkills?: Prisma.StringNullableListFilter<"JobDescription">
+  parsedData?: Prisma.JsonNullableFilter<"JobDescription">
   createdAt?: Prisma.DateTimeFilter<"JobDescription"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"JobDescription"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  analyses?: Prisma.AnalysisListRelationFilter
 }
 
 export type JobDescriptionOrderByWithRelationInput = {
@@ -221,9 +226,11 @@ export type JobDescriptionOrderByWithRelationInput = {
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   requiredSkills?: Prisma.SortOrder
+  parsedData?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  analyses?: Prisma.AnalysisOrderByRelationAggregateInput
 }
 
 export type JobDescriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -237,9 +244,11 @@ export type JobDescriptionWhereUniqueInput = Prisma.AtLeast<{
   location?: Prisma.StringNullableFilter<"JobDescription"> | string | null
   description?: Prisma.StringFilter<"JobDescription"> | string
   requiredSkills?: Prisma.StringNullableListFilter<"JobDescription">
+  parsedData?: Prisma.JsonNullableFilter<"JobDescription">
   createdAt?: Prisma.DateTimeFilter<"JobDescription"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"JobDescription"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  analyses?: Prisma.AnalysisListRelationFilter
 }, "id">
 
 export type JobDescriptionOrderByWithAggregationInput = {
@@ -250,6 +259,7 @@ export type JobDescriptionOrderByWithAggregationInput = {
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   requiredSkills?: Prisma.SortOrder
+  parsedData?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.JobDescriptionCountOrderByAggregateInput
@@ -268,6 +278,7 @@ export type JobDescriptionScalarWhereWithAggregatesInput = {
   location?: Prisma.StringNullableWithAggregatesFilter<"JobDescription"> | string | null
   description?: Prisma.StringWithAggregatesFilter<"JobDescription"> | string
   requiredSkills?: Prisma.StringNullableListFilter<"JobDescription">
+  parsedData?: Prisma.JsonNullableWithAggregatesFilter<"JobDescription">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"JobDescription"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"JobDescription"> | Date | string | null
 }
@@ -279,9 +290,11 @@ export type JobDescriptionCreateInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutJobDescriptionsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type JobDescriptionUncheckedCreateInput = {
@@ -292,8 +305,10 @@ export type JobDescriptionUncheckedCreateInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type JobDescriptionUpdateInput = {
@@ -303,9 +318,11 @@ export type JobDescriptionUpdateInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutJobDescriptionsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type JobDescriptionUncheckedUpdateInput = {
@@ -316,8 +333,10 @@ export type JobDescriptionUncheckedUpdateInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type JobDescriptionCreateManyInput = {
@@ -328,6 +347,7 @@ export type JobDescriptionCreateManyInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -339,6 +359,7 @@ export type JobDescriptionUpdateManyMutationInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -351,6 +372,7 @@ export type JobDescriptionUncheckedUpdateManyInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -381,6 +403,7 @@ export type JobDescriptionCountOrderByAggregateInput = {
   location?: Prisma.SortOrder
   description?: Prisma.SortOrder
   requiredSkills?: Prisma.SortOrder
+  parsedData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -405,6 +428,11 @@ export type JobDescriptionMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type JobDescriptionScalarRelationFilter = {
+  is?: Prisma.JobDescriptionWhereInput
+  isNot?: Prisma.JobDescriptionWhereInput
 }
 
 export type JobDescriptionCreateNestedManyWithoutUserInput = {
@@ -458,6 +486,20 @@ export type JobDescriptionUpdaterequiredSkillsInput = {
   push?: string | string[]
 }
 
+export type JobDescriptionCreateNestedOneWithoutAnalysesInput = {
+  create?: Prisma.XOR<Prisma.JobDescriptionCreateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedCreateWithoutAnalysesInput>
+  connectOrCreate?: Prisma.JobDescriptionCreateOrConnectWithoutAnalysesInput
+  connect?: Prisma.JobDescriptionWhereUniqueInput
+}
+
+export type JobDescriptionUpdateOneRequiredWithoutAnalysesNestedInput = {
+  create?: Prisma.XOR<Prisma.JobDescriptionCreateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedCreateWithoutAnalysesInput>
+  connectOrCreate?: Prisma.JobDescriptionCreateOrConnectWithoutAnalysesInput
+  upsert?: Prisma.JobDescriptionUpsertWithoutAnalysesInput
+  connect?: Prisma.JobDescriptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.JobDescriptionUpdateToOneWithWhereWithoutAnalysesInput, Prisma.JobDescriptionUpdateWithoutAnalysesInput>, Prisma.JobDescriptionUncheckedUpdateWithoutAnalysesInput>
+}
+
 export type JobDescriptionCreateWithoutUserInput = {
   id?: string
   title: string
@@ -465,8 +507,10 @@ export type JobDescriptionCreateWithoutUserInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type JobDescriptionUncheckedCreateWithoutUserInput = {
@@ -476,8 +520,10 @@ export type JobDescriptionUncheckedCreateWithoutUserInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutJobDescriptionInput
 }
 
 export type JobDescriptionCreateOrConnectWithoutUserInput = {
@@ -517,8 +563,77 @@ export type JobDescriptionScalarWhereInput = {
   location?: Prisma.StringNullableFilter<"JobDescription"> | string | null
   description?: Prisma.StringFilter<"JobDescription"> | string
   requiredSkills?: Prisma.StringNullableListFilter<"JobDescription">
+  parsedData?: Prisma.JsonNullableFilter<"JobDescription">
   createdAt?: Prisma.DateTimeFilter<"JobDescription"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"JobDescription"> | Date | string | null
+}
+
+export type JobDescriptionCreateWithoutAnalysesInput = {
+  id?: string
+  title: string
+  company?: string | null
+  location?: string | null
+  description: string
+  requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutJobDescriptionsInput
+}
+
+export type JobDescriptionUncheckedCreateWithoutAnalysesInput = {
+  id?: string
+  userId: string
+  title: string
+  company?: string | null
+  location?: string | null
+  description: string
+  requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type JobDescriptionCreateOrConnectWithoutAnalysesInput = {
+  where: Prisma.JobDescriptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.JobDescriptionCreateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedCreateWithoutAnalysesInput>
+}
+
+export type JobDescriptionUpsertWithoutAnalysesInput = {
+  update: Prisma.XOR<Prisma.JobDescriptionUpdateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedUpdateWithoutAnalysesInput>
+  create: Prisma.XOR<Prisma.JobDescriptionCreateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedCreateWithoutAnalysesInput>
+  where?: Prisma.JobDescriptionWhereInput
+}
+
+export type JobDescriptionUpdateToOneWithWhereWithoutAnalysesInput = {
+  where?: Prisma.JobDescriptionWhereInput
+  data: Prisma.XOR<Prisma.JobDescriptionUpdateWithoutAnalysesInput, Prisma.JobDescriptionUncheckedUpdateWithoutAnalysesInput>
+}
+
+export type JobDescriptionUpdateWithoutAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutJobDescriptionsNestedInput
+}
+
+export type JobDescriptionUncheckedUpdateWithoutAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type JobDescriptionCreateManyUserInput = {
@@ -528,6 +643,7 @@ export type JobDescriptionCreateManyUserInput = {
   location?: string | null
   description: string
   requiredSkills?: Prisma.JobDescriptionCreaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -539,8 +655,10 @@ export type JobDescriptionUpdateWithoutUserInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type JobDescriptionUncheckedUpdateWithoutUserInput = {
@@ -550,8 +668,10 @@ export type JobDescriptionUncheckedUpdateWithoutUserInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutJobDescriptionNestedInput
 }
 
 export type JobDescriptionUncheckedUpdateManyWithoutUserInput = {
@@ -561,10 +681,40 @@ export type JobDescriptionUncheckedUpdateManyWithoutUserInput = {
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
   requiredSkills?: Prisma.JobDescriptionUpdaterequiredSkillsInput | string[]
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type JobDescriptionCountOutputType
+ */
+
+export type JobDescriptionCountOutputType = {
+  analyses: number
+}
+
+export type JobDescriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  analyses?: boolean | JobDescriptionCountOutputTypeCountAnalysesArgs
+}
+
+/**
+ * JobDescriptionCountOutputType without action
+ */
+export type JobDescriptionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the JobDescriptionCountOutputType
+   */
+  select?: Prisma.JobDescriptionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * JobDescriptionCountOutputType without action
+ */
+export type JobDescriptionCountOutputTypeCountAnalysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnalysisWhereInput
+}
 
 
 export type JobDescriptionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -575,9 +725,12 @@ export type JobDescriptionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   location?: boolean
   description?: boolean
   requiredSkills?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  analyses?: boolean | Prisma.JobDescription$analysesArgs<ExtArgs>
+  _count?: boolean | Prisma.JobDescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jobDescription"]>
 
 export type JobDescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -588,6 +741,7 @@ export type JobDescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   location?: boolean
   description?: boolean
   requiredSkills?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -601,6 +755,7 @@ export type JobDescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   location?: boolean
   description?: boolean
   requiredSkills?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -614,13 +769,16 @@ export type JobDescriptionSelectScalar = {
   location?: boolean
   description?: boolean
   requiredSkills?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
 }
 
-export type JobDescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "company" | "location" | "description" | "requiredSkills" | "createdAt" | "deletedAt", ExtArgs["result"]["jobDescription"]>
+export type JobDescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "company" | "location" | "description" | "requiredSkills" | "parsedData" | "createdAt" | "deletedAt", ExtArgs["result"]["jobDescription"]>
 export type JobDescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  analyses?: boolean | Prisma.JobDescription$analysesArgs<ExtArgs>
+  _count?: boolean | Prisma.JobDescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type JobDescriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -633,6 +791,7 @@ export type $JobDescriptionPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "JobDescription"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    analyses: Prisma.$AnalysisPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -642,6 +801,7 @@ export type $JobDescriptionPayload<ExtArgs extends runtime.Types.Extensions.Inte
     location: string | null
     description: string
     requiredSkills: string[]
+    parsedData: runtime.JsonValue | null
     createdAt: Date
     deletedAt: Date | null
   }, ExtArgs["result"]["jobDescription"]>
@@ -1039,6 +1199,7 @@ readonly fields: JobDescriptionFieldRefs;
 export interface Prisma__JobDescriptionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  analyses<T extends Prisma.JobDescription$analysesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.JobDescription$analysesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1075,6 +1236,7 @@ export interface JobDescriptionFieldRefs {
   readonly location: Prisma.FieldRef<"JobDescription", 'String'>
   readonly description: Prisma.FieldRef<"JobDescription", 'String'>
   readonly requiredSkills: Prisma.FieldRef<"JobDescription", 'String[]'>
+  readonly parsedData: Prisma.FieldRef<"JobDescription", 'Json'>
   readonly createdAt: Prisma.FieldRef<"JobDescription", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"JobDescription", 'DateTime'>
 }
@@ -1475,6 +1637,30 @@ export type JobDescriptionDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many JobDescriptions to delete.
    */
   limit?: number
+}
+
+/**
+ * JobDescription.analyses
+ */
+export type JobDescription$analysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Analysis
+   */
+  select?: Prisma.AnalysisSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Analysis
+   */
+  omit?: Prisma.AnalysisOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnalysisInclude<ExtArgs> | null
+  where?: Prisma.AnalysisWhereInput
+  orderBy?: Prisma.AnalysisOrderByWithRelationInput | Prisma.AnalysisOrderByWithRelationInput[]
+  cursor?: Prisma.AnalysisWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnalysisScalarFieldEnum | Prisma.AnalysisScalarFieldEnum[]
 }
 
 /**

@@ -63,6 +63,7 @@ export type CvCountAggregateOutputType = {
   extractedText: number
   status: number
   qualityScore: number
+  parsedData: number
   createdAt: number
   deletedAt: number
   _all: number
@@ -106,6 +107,7 @@ export type CvCountAggregateInputType = {
   extractedText?: true
   status?: true
   qualityScore?: true
+  parsedData?: true
   createdAt?: true
   deletedAt?: true
   _all?: true
@@ -204,6 +206,7 @@ export type CvGroupByOutputType = {
   extractedText: string
   status: $Enums.ProcessingStatus
   qualityScore: number | null
+  parsedData: runtime.JsonValue | null
   createdAt: Date
   deletedAt: Date | null
   _count: CvCountAggregateOutputType | null
@@ -238,10 +241,12 @@ export type CvWhereInput = {
   extractedText?: Prisma.StringFilter<"Cv"> | string
   status?: Prisma.EnumProcessingStatusFilter<"Cv"> | $Enums.ProcessingStatus
   qualityScore?: Prisma.IntNullableFilter<"Cv"> | number | null
+  parsedData?: Prisma.JsonNullableFilter<"Cv">
   createdAt?: Prisma.DateTimeFilter<"Cv"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Cv"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachment?: Prisma.XOR<Prisma.AttachmentScalarRelationFilter, Prisma.AttachmentWhereInput>
+  analyses?: Prisma.AnalysisListRelationFilter
 }
 
 export type CvOrderByWithRelationInput = {
@@ -251,10 +256,12 @@ export type CvOrderByWithRelationInput = {
   extractedText?: Prisma.SortOrder
   status?: Prisma.SortOrder
   qualityScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  parsedData?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   attachment?: Prisma.AttachmentOrderByWithRelationInput
+  analyses?: Prisma.AnalysisOrderByRelationAggregateInput
 }
 
 export type CvWhereUniqueInput = Prisma.AtLeast<{
@@ -267,10 +274,12 @@ export type CvWhereUniqueInput = Prisma.AtLeast<{
   extractedText?: Prisma.StringFilter<"Cv"> | string
   status?: Prisma.EnumProcessingStatusFilter<"Cv"> | $Enums.ProcessingStatus
   qualityScore?: Prisma.IntNullableFilter<"Cv"> | number | null
+  parsedData?: Prisma.JsonNullableFilter<"Cv">
   createdAt?: Prisma.DateTimeFilter<"Cv"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Cv"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachment?: Prisma.XOR<Prisma.AttachmentScalarRelationFilter, Prisma.AttachmentWhereInput>
+  analyses?: Prisma.AnalysisListRelationFilter
 }, "id" | "attachmentId">
 
 export type CvOrderByWithAggregationInput = {
@@ -280,6 +289,7 @@ export type CvOrderByWithAggregationInput = {
   extractedText?: Prisma.SortOrder
   status?: Prisma.SortOrder
   qualityScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  parsedData?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CvCountOrderByAggregateInput
@@ -299,6 +309,7 @@ export type CvScalarWhereWithAggregatesInput = {
   extractedText?: Prisma.StringWithAggregatesFilter<"Cv"> | string
   status?: Prisma.EnumProcessingStatusWithAggregatesFilter<"Cv"> | $Enums.ProcessingStatus
   qualityScore?: Prisma.IntNullableWithAggregatesFilter<"Cv"> | number | null
+  parsedData?: Prisma.JsonNullableWithAggregatesFilter<"Cv">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Cv"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Cv"> | Date | string | null
 }
@@ -308,10 +319,12 @@ export type CvCreateInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutCvsInput
   attachment: Prisma.AttachmentCreateNestedOneWithoutCvInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutCvInput
 }
 
 export type CvUncheckedCreateInput = {
@@ -321,8 +334,10 @@ export type CvUncheckedCreateInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutCvInput
 }
 
 export type CvUpdateInput = {
@@ -330,10 +345,12 @@ export type CvUpdateInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCvsNestedInput
   attachment?: Prisma.AttachmentUpdateOneRequiredWithoutCvNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutCvNestedInput
 }
 
 export type CvUncheckedUpdateInput = {
@@ -343,8 +360,10 @@ export type CvUncheckedUpdateInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutCvNestedInput
 }
 
 export type CvCreateManyInput = {
@@ -354,6 +373,7 @@ export type CvCreateManyInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -363,6 +383,7 @@ export type CvUpdateManyMutationInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -374,6 +395,7 @@ export type CvUncheckedUpdateManyInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -400,6 +422,7 @@ export type CvCountOrderByAggregateInput = {
   extractedText?: Prisma.SortOrder
   status?: Prisma.SortOrder
   qualityScore?: Prisma.SortOrder
+  parsedData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -432,6 +455,11 @@ export type CvMinOrderByAggregateInput = {
 
 export type CvSumOrderByAggregateInput = {
   qualityScore?: Prisma.SortOrder
+}
+
+export type CvScalarRelationFilter = {
+  is?: Prisma.CvWhereInput
+  isNot?: Prisma.CvWhereInput
 }
 
 export type CvCreateNestedManyWithoutUserInput = {
@@ -520,14 +548,30 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type CvCreateNestedOneWithoutAnalysesInput = {
+  create?: Prisma.XOR<Prisma.CvCreateWithoutAnalysesInput, Prisma.CvUncheckedCreateWithoutAnalysesInput>
+  connectOrCreate?: Prisma.CvCreateOrConnectWithoutAnalysesInput
+  connect?: Prisma.CvWhereUniqueInput
+}
+
+export type CvUpdateOneRequiredWithoutAnalysesNestedInput = {
+  create?: Prisma.XOR<Prisma.CvCreateWithoutAnalysesInput, Prisma.CvUncheckedCreateWithoutAnalysesInput>
+  connectOrCreate?: Prisma.CvCreateOrConnectWithoutAnalysesInput
+  upsert?: Prisma.CvUpsertWithoutAnalysesInput
+  connect?: Prisma.CvWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CvUpdateToOneWithWhereWithoutAnalysesInput, Prisma.CvUpdateWithoutAnalysesInput>, Prisma.CvUncheckedUpdateWithoutAnalysesInput>
+}
+
 export type CvCreateWithoutUserInput = {
   id?: string
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
   attachment: Prisma.AttachmentCreateNestedOneWithoutCvInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutCvInput
 }
 
 export type CvUncheckedCreateWithoutUserInput = {
@@ -536,8 +580,10 @@ export type CvUncheckedCreateWithoutUserInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutCvInput
 }
 
 export type CvCreateOrConnectWithoutUserInput = {
@@ -576,6 +622,7 @@ export type CvScalarWhereInput = {
   extractedText?: Prisma.StringFilter<"Cv"> | string
   status?: Prisma.EnumProcessingStatusFilter<"Cv"> | $Enums.ProcessingStatus
   qualityScore?: Prisma.IntNullableFilter<"Cv"> | number | null
+  parsedData?: Prisma.JsonNullableFilter<"Cv">
   createdAt?: Prisma.DateTimeFilter<"Cv"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Cv"> | Date | string | null
 }
@@ -585,9 +632,11 @@ export type CvCreateWithoutAttachmentInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutCvsInput
+  analyses?: Prisma.AnalysisCreateNestedManyWithoutCvInput
 }
 
 export type CvUncheckedCreateWithoutAttachmentInput = {
@@ -596,8 +645,10 @@ export type CvUncheckedCreateWithoutAttachmentInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  analyses?: Prisma.AnalysisUncheckedCreateNestedManyWithoutCvInput
 }
 
 export type CvCreateOrConnectWithoutAttachmentInput = {
@@ -621,9 +672,11 @@ export type CvUpdateWithoutAttachmentInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCvsNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutCvNestedInput
 }
 
 export type CvUncheckedUpdateWithoutAttachmentInput = {
@@ -632,6 +685,72 @@ export type CvUncheckedUpdateWithoutAttachmentInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutCvNestedInput
+}
+
+export type CvCreateWithoutAnalysesInput = {
+  id?: string
+  extractedText: string
+  status?: $Enums.ProcessingStatus
+  qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutCvsInput
+  attachment: Prisma.AttachmentCreateNestedOneWithoutCvInput
+}
+
+export type CvUncheckedCreateWithoutAnalysesInput = {
+  id?: string
+  userId: string
+  attachmentId: string
+  extractedText: string
+  status?: $Enums.ProcessingStatus
+  qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type CvCreateOrConnectWithoutAnalysesInput = {
+  where: Prisma.CvWhereUniqueInput
+  create: Prisma.XOR<Prisma.CvCreateWithoutAnalysesInput, Prisma.CvUncheckedCreateWithoutAnalysesInput>
+}
+
+export type CvUpsertWithoutAnalysesInput = {
+  update: Prisma.XOR<Prisma.CvUpdateWithoutAnalysesInput, Prisma.CvUncheckedUpdateWithoutAnalysesInput>
+  create: Prisma.XOR<Prisma.CvCreateWithoutAnalysesInput, Prisma.CvUncheckedCreateWithoutAnalysesInput>
+  where?: Prisma.CvWhereInput
+}
+
+export type CvUpdateToOneWithWhereWithoutAnalysesInput = {
+  where?: Prisma.CvWhereInput
+  data: Prisma.XOR<Prisma.CvUpdateWithoutAnalysesInput, Prisma.CvUncheckedUpdateWithoutAnalysesInput>
+}
+
+export type CvUpdateWithoutAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
+  qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutCvsNestedInput
+  attachment?: Prisma.AttachmentUpdateOneRequiredWithoutCvNestedInput
+}
+
+export type CvUncheckedUpdateWithoutAnalysesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  attachmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
+  qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -642,6 +761,7 @@ export type CvCreateManyUserInput = {
   extractedText: string
   status?: $Enums.ProcessingStatus
   qualityScore?: number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   deletedAt?: Date | string | null
 }
@@ -651,9 +771,11 @@ export type CvUpdateWithoutUserInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   attachment?: Prisma.AttachmentUpdateOneRequiredWithoutCvNestedInput
+  analyses?: Prisma.AnalysisUpdateManyWithoutCvNestedInput
 }
 
 export type CvUncheckedUpdateWithoutUserInput = {
@@ -662,8 +784,10 @@ export type CvUncheckedUpdateWithoutUserInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  analyses?: Prisma.AnalysisUncheckedUpdateManyWithoutCvNestedInput
 }
 
 export type CvUncheckedUpdateManyWithoutUserInput = {
@@ -672,10 +796,40 @@ export type CvUncheckedUpdateManyWithoutUserInput = {
   extractedText?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumProcessingStatusFieldUpdateOperationsInput | $Enums.ProcessingStatus
   qualityScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parsedData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type CvCountOutputType
+ */
+
+export type CvCountOutputType = {
+  analyses: number
+}
+
+export type CvCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  analyses?: boolean | CvCountOutputTypeCountAnalysesArgs
+}
+
+/**
+ * CvCountOutputType without action
+ */
+export type CvCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CvCountOutputType
+   */
+  select?: Prisma.CvCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CvCountOutputType without action
+ */
+export type CvCountOutputTypeCountAnalysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnalysisWhereInput
+}
 
 
 export type CvSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -685,10 +839,13 @@ export type CvSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
   extractedText?: boolean
   status?: boolean
   qualityScore?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.AttachmentDefaultArgs<ExtArgs>
+  analyses?: boolean | Prisma.Cv$analysesArgs<ExtArgs>
+  _count?: boolean | Prisma.CvCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cv"]>
 
 export type CvSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -698,6 +855,7 @@ export type CvSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions
   extractedText?: boolean
   status?: boolean
   qualityScore?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -711,6 +869,7 @@ export type CvSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions
   extractedText?: boolean
   status?: boolean
   qualityScore?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -724,14 +883,17 @@ export type CvSelectScalar = {
   extractedText?: boolean
   status?: boolean
   qualityScore?: boolean
+  parsedData?: boolean
   createdAt?: boolean
   deletedAt?: boolean
 }
 
-export type CvOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "attachmentId" | "extractedText" | "status" | "qualityScore" | "createdAt" | "deletedAt", ExtArgs["result"]["cv"]>
+export type CvOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "attachmentId" | "extractedText" | "status" | "qualityScore" | "parsedData" | "createdAt" | "deletedAt", ExtArgs["result"]["cv"]>
 export type CvInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.AttachmentDefaultArgs<ExtArgs>
+  analyses?: boolean | Prisma.Cv$analysesArgs<ExtArgs>
+  _count?: boolean | Prisma.CvCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CvIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -747,6 +909,7 @@ export type $CvPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     attachment: Prisma.$AttachmentPayload<ExtArgs>
+    analyses: Prisma.$AnalysisPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -755,6 +918,7 @@ export type $CvPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     extractedText: string
     status: $Enums.ProcessingStatus
     qualityScore: number | null
+    parsedData: runtime.JsonValue | null
     createdAt: Date
     deletedAt: Date | null
   }, ExtArgs["result"]["cv"]>
@@ -1153,6 +1317,7 @@ export interface Prisma__CvClient<T, Null = never, ExtArgs extends runtime.Types
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   attachment<T extends Prisma.AttachmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttachmentDefaultArgs<ExtArgs>>): Prisma.Prisma__AttachmentClient<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  analyses<T extends Prisma.Cv$analysesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cv$analysesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1188,6 +1353,7 @@ export interface CvFieldRefs {
   readonly extractedText: Prisma.FieldRef<"Cv", 'String'>
   readonly status: Prisma.FieldRef<"Cv", 'ProcessingStatus'>
   readonly qualityScore: Prisma.FieldRef<"Cv", 'Int'>
+  readonly parsedData: Prisma.FieldRef<"Cv", 'Json'>
   readonly createdAt: Prisma.FieldRef<"Cv", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Cv", 'DateTime'>
 }
@@ -1588,6 +1754,30 @@ export type CvDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Limit how many Cvs to delete.
    */
   limit?: number
+}
+
+/**
+ * Cv.analyses
+ */
+export type Cv$analysesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Analysis
+   */
+  select?: Prisma.AnalysisSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Analysis
+   */
+  omit?: Prisma.AnalysisOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnalysisInclude<ExtArgs> | null
+  where?: Prisma.AnalysisWhereInput
+  orderBy?: Prisma.AnalysisOrderByWithRelationInput | Prisma.AnalysisOrderByWithRelationInput[]
+  cursor?: Prisma.AnalysisWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnalysisScalarFieldEnum | Prisma.AnalysisScalarFieldEnum[]
 }
 
 /**

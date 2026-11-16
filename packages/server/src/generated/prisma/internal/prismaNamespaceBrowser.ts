@@ -54,7 +54,11 @@ export const ModelName = {
   User: 'User',
   Attachment: 'Attachment',
   Cv: 'Cv',
-  JobDescription: 'JobDescription'
+  JobDescription: 'JobDescription',
+  Analysis: 'Analysis',
+  AnalysisScore: 'AnalysisScore',
+  AnalysisSkill: 'AnalysisSkill',
+  Recommendation: 'Recommendation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -113,6 +117,7 @@ export const CvScalarFieldEnum = {
   extractedText: 'extractedText',
   status: 'status',
   qualityScore: 'qualityScore',
+  parsedData: 'parsedData',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt'
 } as const
@@ -128,11 +133,74 @@ export const JobDescriptionScalarFieldEnum = {
   location: 'location',
   description: 'description',
   requiredSkills: 'requiredSkills',
+  parsedData: 'parsedData',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type JobDescriptionScalarFieldEnum = (typeof JobDescriptionScalarFieldEnum)[keyof typeof JobDescriptionScalarFieldEnum]
+
+
+export const AnalysisScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  cvId: 'cvId',
+  jobDescriptionId: 'jobDescriptionId',
+  status: 'status',
+  stage: 'stage',
+  totalScore: 'totalScore',
+  warning: 'warning',
+  summary: 'summary',
+  strengths: 'strengths',
+  improvements: 'improvements',
+  errorMessage: 'errorMessage',
+  llmModel: 'llmModel',
+  durationMs: 'durationMs',
+  tokensUsed: 'tokensUsed',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AnalysisScalarFieldEnum = (typeof AnalysisScalarFieldEnum)[keyof typeof AnalysisScalarFieldEnum]
+
+
+export const AnalysisScoreScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  category: 'category',
+  weight: 'weight',
+  points: 'points',
+  level: 'level',
+  reason: 'reason',
+  evidence: 'evidence'
+} as const
+
+export type AnalysisScoreScalarFieldEnum = (typeof AnalysisScoreScalarFieldEnum)[keyof typeof AnalysisScoreScalarFieldEnum]
+
+
+export const AnalysisSkillScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  skill: 'skill',
+  importance: 'importance',
+  result: 'result',
+  note: 'note'
+} as const
+
+export type AnalysisSkillScalarFieldEnum = (typeof AnalysisSkillScalarFieldEnum)[keyof typeof AnalysisSkillScalarFieldEnum]
+
+
+export const RecommendationScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  severity: 'severity',
+  category: 'category',
+  title: 'title',
+  problem: 'problem',
+  suggestion: 'suggestion'
+} as const
+
+export type RecommendationScalarFieldEnum = (typeof RecommendationScalarFieldEnum)[keyof typeof RecommendationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -141,6 +209,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -157,4 +233,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

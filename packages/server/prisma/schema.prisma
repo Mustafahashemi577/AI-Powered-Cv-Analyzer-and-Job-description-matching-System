@@ -24,27 +24,52 @@ enum ProcessingStatus {
   FAILED
 }
 
+enum AnalysisStage {
+  EXTRACTING
+  SKILLS
+  COMPARING
+  RECOMMENDATIONS
+}
+
+enum SkillImportance {
+  MUST_HAVE
+  NICE_TO_HAVE
+}
+
+enum SkillResult {
+  EXACT
+  RELATED
+  MISSING
+}
+
+enum Severity {
+  HIGH
+  MEDIUM
+  LOW
+}
+
 model User {
-  id         String    @id @default(uuid()) @db.Uuid
-  email      String    @unique
-  password   String
-  verifiedAt DateTime? @map("verified_at")
+  id               String    @id @default(uuid()) @db.Uuid
+  email            String    @unique
+  password         String
+  verifiedAt       DateTime? @map("verified_at")
   profilePictureId String?   @unique @map("profile_picture_id") @db.Uuid
-  firstName  String    @map("first_name")
-  lastName   String    @map("last_name")
-  dob        DateTime? @db.Date
-  gender     Gender?
-  createdAt  DateTime  @default(now()) @map("created_at")
-  updatedAt  DateTime  @updatedAt @map("updated_at")
-  deletedAt  DateTime? @map("deleted_at")
-  profilePicture Attachment?  @relation("ProfilePicture", fields: [profilePictureId], references: [id])
-  attachments    Attachment[] @relation("AttachmentOwner")
-  cvs  Cv[]
+  firstName        String    @map("first_name")
+  lastName         String    @map("last_name")
+  dob              DateTime? @db.Date
+  gender           Gender?
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  profilePicture  Attachment?      @relation("ProfilePicture", fields: [profilePictureId], references: [id])
+  attachments     Attachment[]     @relation("AttachmentOwner")
+  cvs             Cv[]
   jobDescriptions JobDescription[]
+  analyses        Analysis[]
 
   @@map("users")
 }
-
 
 model Attachment {
   id             String         @id @default(uuid()) @db.Uuid
@@ -73,31 +98,110 @@ model Cv {
   extractedText String           @map("extracted_text")
   status        ProcessingStatus @default(PROCESSING)
   qualityScore  Int?             @map("quality_score") @db.SmallInt
+  parsedData    Json?            @map("parsed_data")
   createdAt     DateTime         @default(now()) @map("created_at")
   deletedAt     DateTime?        @map("deleted_at")
 
   user       User       @relation(fields: [userId], references: [id])
   attachment Attachment @relation(fields: [attachmentId], references: [id])
+  analyses   Analysis[]
 
   @@index([userId])
   @@map("cvs")
 }
 
 model JobDescription {
-  id             String    @id @default(uuid()) @db.Uuid
-  userId         String    @map("user_id") @db.Uuid
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
   title          String
   company        String?
   location       String?
-  // The full posting, pasted by the user
   description    String
-  // The user's must-have skills. Can be empty.
-  requiredSkills String[]  @default([]) @map("required_skills")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  deletedAt      DateTime? @map("deleted_at")
+  requiredSkills String[]   @default([]) @map("required_skills")
+  parsedData     Json?      @map("parsed_data")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  deletedAt      DateTime?  @map("deleted_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user     User       @relation(fields: [userId], references: [id])
+  analyses Analysis[]
 
   @@index([userId])
   @@map("job_descriptions")
+}
+
+model Analysis {
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  cvId             String           @map("cv_id") @db.Uuid
+  jobDescriptionId String           @map("job_description_id") @db.Uuid
+  status           ProcessingStatus @default(PROCESSING)
+  stage            AnalysisStage?
+  totalScore       Int?             @map("total_score") @db.SmallInt
+  warning          String?
+  summary          String?
+  strengths        String[]         @default([])
+  improvements     String[]         @default([])
+  errorMessage     String?          @map("error_message")
+  llmModel         String?          @map("llm_model")
+  durationMs       Int?             @map("duration_ms")
+  tokensUsed       Int?             @map("tokens_used")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  completedAt      DateTime?        @map("completed_at")
+
+  user            User             @relation(fields: [userId], references: [id])
+  cv              Cv               @relation(fields: [cvId], references: [id])
+  jobDescription  JobDescription   @relation(fields: [jobDescriptionId], references: [id])
+  scores          AnalysisScore[]
+  skills          AnalysisSkill[]
+  recommendations Recommendation[]
+
+  @@index([userId, createdAt])
+  @@index([cvId])
+  @@index([jobDescriptionId])
+  @@map("analyses")
+}
+
+model AnalysisScore {
+  id         String  @id @default(uuid()) @db.Uuid
+  analysisId String  @map("analysis_id") @db.Uuid
+  category   String
+  weight     Float
+  points     Float
+  level      Int?    @db.SmallInt
+  reason     String?
+  evidence   String?
+
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@unique([analysisId, category])
+  @@map("analysis_scores")
+}
+
+model AnalysisSkill {
+  id         String          @id @default(uuid()) @db.Uuid
+  analysisId String          @map("analysis_id") @db.Uuid
+  skill      String
+  importance SkillImportance
+  result     SkillResult
+  note       String?
+
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@index([analysisId])
+  @@map("analysis_skills")
+}
+
+model Recommendation {
+  id         String   @id @default(uuid()) @db.Uuid
+  analysisId String   @map("analysis_id") @db.Uuid
+  severity   Severity
+  category   String
+  title      String
+  problem    String?
+  suggestion String?
+
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@index([analysisId])
+  @@map("recommendations")
 }

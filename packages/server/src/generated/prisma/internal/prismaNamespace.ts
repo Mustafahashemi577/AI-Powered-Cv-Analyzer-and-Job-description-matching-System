@@ -400,7 +400,11 @@ export const ModelName = {
   User: 'User',
   Attachment: 'Attachment',
   Cv: 'Cv',
-  JobDescription: 'JobDescription'
+  JobDescription: 'JobDescription',
+  Analysis: 'Analysis',
+  AnalysisScore: 'AnalysisScore',
+  AnalysisSkill: 'AnalysisSkill',
+  Recommendation: 'Recommendation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "attachment" | "cv" | "jobDescription"
+    modelProps: "user" | "attachment" | "cv" | "jobDescription" | "analysis" | "analysisScore" | "analysisSkill" | "recommendation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -716,6 +720,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Analysis: {
+      payload: Prisma.$AnalysisPayload<ExtArgs>
+      fields: Prisma.AnalysisFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnalysisFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnalysisFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        findFirst: {
+          args: Prisma.AnalysisFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnalysisFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        findMany: {
+          args: Prisma.AnalysisFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>[]
+        }
+        create: {
+          args: Prisma.AnalysisCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        createMany: {
+          args: Prisma.AnalysisCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnalysisCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>[]
+        }
+        delete: {
+          args: Prisma.AnalysisDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        update: {
+          args: Prisma.AnalysisUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnalysisDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnalysisUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnalysisUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnalysisUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisPayload>
+        }
+        aggregate: {
+          args: Prisma.AnalysisAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnalysis>
+        }
+        groupBy: {
+          args: Prisma.AnalysisGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnalysisCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisCountAggregateOutputType> | number
+        }
+      }
+    }
+    AnalysisScore: {
+      payload: Prisma.$AnalysisScorePayload<ExtArgs>
+      fields: Prisma.AnalysisScoreFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnalysisScoreFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnalysisScoreFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        findFirst: {
+          args: Prisma.AnalysisScoreFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnalysisScoreFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        findMany: {
+          args: Prisma.AnalysisScoreFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>[]
+        }
+        create: {
+          args: Prisma.AnalysisScoreCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        createMany: {
+          args: Prisma.AnalysisScoreCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnalysisScoreCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>[]
+        }
+        delete: {
+          args: Prisma.AnalysisScoreDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        update: {
+          args: Prisma.AnalysisScoreUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        deleteMany: {
+          args: Prisma.AnalysisScoreDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnalysisScoreUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnalysisScoreUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>[]
+        }
+        upsert: {
+          args: Prisma.AnalysisScoreUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisScorePayload>
+        }
+        aggregate: {
+          args: Prisma.AnalysisScoreAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnalysisScore>
+        }
+        groupBy: {
+          args: Prisma.AnalysisScoreGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisScoreGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnalysisScoreCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisScoreCountAggregateOutputType> | number
+        }
+      }
+    }
+    AnalysisSkill: {
+      payload: Prisma.$AnalysisSkillPayload<ExtArgs>
+      fields: Prisma.AnalysisSkillFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnalysisSkillFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnalysisSkillFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        findFirst: {
+          args: Prisma.AnalysisSkillFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnalysisSkillFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        findMany: {
+          args: Prisma.AnalysisSkillFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>[]
+        }
+        create: {
+          args: Prisma.AnalysisSkillCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        createMany: {
+          args: Prisma.AnalysisSkillCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnalysisSkillCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>[]
+        }
+        delete: {
+          args: Prisma.AnalysisSkillDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        update: {
+          args: Prisma.AnalysisSkillUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnalysisSkillDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnalysisSkillUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnalysisSkillUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnalysisSkillUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnalysisSkillPayload>
+        }
+        aggregate: {
+          args: Prisma.AnalysisSkillAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnalysisSkill>
+        }
+        groupBy: {
+          args: Prisma.AnalysisSkillGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisSkillGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnalysisSkillCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnalysisSkillCountAggregateOutputType> | number
+        }
+      }
+    }
+    Recommendation: {
+      payload: Prisma.$RecommendationPayload<ExtArgs>
+      fields: Prisma.RecommendationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecommendationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecommendationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        findFirst: {
+          args: Prisma.RecommendationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecommendationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        findMany: {
+          args: Prisma.RecommendationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>[]
+        }
+        create: {
+          args: Prisma.RecommendationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        createMany: {
+          args: Prisma.RecommendationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecommendationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>[]
+        }
+        delete: {
+          args: Prisma.RecommendationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        update: {
+          args: Prisma.RecommendationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        deleteMany: {
+          args: Prisma.RecommendationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecommendationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecommendationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>[]
+        }
+        upsert: {
+          args: Prisma.RecommendationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecommendationPayload>
+        }
+        aggregate: {
+          args: Prisma.RecommendationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecommendation>
+        }
+        groupBy: {
+          args: Prisma.RecommendationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecommendationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecommendationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecommendationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -795,6 +1095,7 @@ export const CvScalarFieldEnum = {
   extractedText: 'extractedText',
   status: 'status',
   qualityScore: 'qualityScore',
+  parsedData: 'parsedData',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt'
 } as const
@@ -810,11 +1111,74 @@ export const JobDescriptionScalarFieldEnum = {
   location: 'location',
   description: 'description',
   requiredSkills: 'requiredSkills',
+  parsedData: 'parsedData',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt'
 } as const
 
 export type JobDescriptionScalarFieldEnum = (typeof JobDescriptionScalarFieldEnum)[keyof typeof JobDescriptionScalarFieldEnum]
+
+
+export const AnalysisScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  cvId: 'cvId',
+  jobDescriptionId: 'jobDescriptionId',
+  status: 'status',
+  stage: 'stage',
+  totalScore: 'totalScore',
+  warning: 'warning',
+  summary: 'summary',
+  strengths: 'strengths',
+  improvements: 'improvements',
+  errorMessage: 'errorMessage',
+  llmModel: 'llmModel',
+  durationMs: 'durationMs',
+  tokensUsed: 'tokensUsed',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AnalysisScalarFieldEnum = (typeof AnalysisScalarFieldEnum)[keyof typeof AnalysisScalarFieldEnum]
+
+
+export const AnalysisScoreScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  category: 'category',
+  weight: 'weight',
+  points: 'points',
+  level: 'level',
+  reason: 'reason',
+  evidence: 'evidence'
+} as const
+
+export type AnalysisScoreScalarFieldEnum = (typeof AnalysisScoreScalarFieldEnum)[keyof typeof AnalysisScoreScalarFieldEnum]
+
+
+export const AnalysisSkillScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  skill: 'skill',
+  importance: 'importance',
+  result: 'result',
+  note: 'note'
+} as const
+
+export type AnalysisSkillScalarFieldEnum = (typeof AnalysisSkillScalarFieldEnum)[keyof typeof AnalysisSkillScalarFieldEnum]
+
+
+export const RecommendationScalarFieldEnum = {
+  id: 'id',
+  analysisId: 'analysisId',
+  severity: 'severity',
+  category: 'category',
+  title: 'title',
+  problem: 'problem',
+  suggestion: 'suggestion'
+} as const
+
+export type RecommendationScalarFieldEnum = (typeof RecommendationScalarFieldEnum)[keyof typeof RecommendationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -823,6 +1187,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -839,6 +1211,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -932,6 +1313,34 @@ export type ListEnumProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'AnalysisStage'
+ */
+export type EnumAnalysisStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnalysisStage'>
+    
+
+
+/**
+ * Reference to a field of type 'AnalysisStage[]'
+ */
+export type ListEnumAnalysisStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnalysisStage[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -942,6 +1351,48 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SkillImportance'
+ */
+export type EnumSkillImportanceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SkillImportance'>
+    
+
+
+/**
+ * Reference to a field of type 'SkillImportance[]'
+ */
+export type ListEnumSkillImportanceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SkillImportance[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SkillResult'
+ */
+export type EnumSkillResultFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SkillResult'>
+    
+
+
+/**
+ * Reference to a field of type 'SkillResult[]'
+ */
+export type ListEnumSkillResultFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SkillResult[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Severity'
+ */
+export type EnumSeverityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Severity'>
+    
+
+
+/**
+ * Reference to a field of type 'Severity[]'
+ */
+export type ListEnumSeverityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Severity[]'>
     
 
 /**
@@ -1099,6 +1550,10 @@ export type GlobalOmitConfig = {
   attachment?: Prisma.AttachmentOmit
   cv?: Prisma.CvOmit
   jobDescription?: Prisma.JobDescriptionOmit
+  analysis?: Prisma.AnalysisOmit
+  analysisScore?: Prisma.AnalysisScoreOmit
+  analysisSkill?: Prisma.AnalysisSkillOmit
+  recommendation?: Prisma.RecommendationOmit
 }
 
 /* Types for Logging */
