@@ -63,6 +63,13 @@ export class CvsController {
     return this.cvsService.getLink(req.user.id, id, true);
   }
 
+  // Reads the CV again, for example after a failure
+  @Post(':id/reprocess')
+  @HttpCode(HttpStatus.ACCEPTED)
+  reprocess(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {
+    return this.cvsService.reprocess(req.user.id, id);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Req() req: AuthRequest, @Param('id', ParseUUIDPipe) id: string) {

@@ -14,6 +14,9 @@ export function useCvs(filters: CvFilters) {
     queryFn: () => listCvs(filters),
     // While new results load, keep showing the old ones (no flicker)
     placeholderData: keepPreviousData,
+    // While a CV is still being read, check again every 3 seconds
+    refetchInterval: (query) =>
+      query.state.data?.some((cv) => cv.status === "PROCESSING") ? 3000 : false,
   });
 }
 

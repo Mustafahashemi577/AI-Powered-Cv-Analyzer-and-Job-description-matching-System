@@ -1,0 +1,447 @@
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
+import { cleanCvText } from '../cvs/clean-cv-text';
+import type { ParsedCv } from '../cvs/parsed-cv.schema';
+import { AnalysisStage, ProcessingStatus } from '../generated/prisma/enums';
+import { JobParsingService } from '../jobs/job-parsing.service';
+import { OpenAiService } from '../openai/openai.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateAnalysisDto } from './dto/create-analysis.dto';
+import { JudgementService } from './judgement.service';
+import { combineScores, getBand } from './scoring/combine';
+import { cosineSimilarity } from './scoring/cosine-similarity';
+import { scoreEducation } from './scoring/education';
+import {
+  calculateYears,
+  isExperienceRequired,
+  yearsRatio,
+} from './scoring/experience';
+import { scoreLanguages } from './scoring/languages';
+import { BASE_WEIGHTS, type Category } from './scoring/scoring.config';
+import {
+  collectCvSkills,
+  countMissingMustHaves,
+  scoreSkills,
+} from './scoring/skills';
+
+// The key under which the embedding of a text is kept
+const keyOf = (text: string) => text.trim().toLowerCase();
+
+// A rating from 0 to 4 as a share from 0 to 1
+const ratingShare = (level: number) => Math.min(4, Math.max(0, level)) / 4;
+
+const CATEGORY_ORDER = Object.keys(BASE_WEIGHTS);
+const SEVERITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+
+@Injectable()
+export class AnalysesService implements OnModuleInit {
+  private readonly logger = new Logger(AnalysesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly openai: OpenAiService,
+    private readonly jobParsing: JobParsingService,
+    private readonly judgement: JudgementService,
+  ) {}
+
+  // A server restart interrupts any analysis in progress: mark those as failed
+  async onModuleInit() {
+    await this.prisma.analysis.updateMany({
+      where: { status: ProcessingStatus.PROCESSING },
+      data: {
+        status: ProcessingStatus.FAILED,
+        stage: null,
+        errorMessage:
+          'The server restarted during the analysis. Please run it again.',
+      },
+    });
+  }
+
+  // Starts an analysis. It answers at once, and the work continues in the background.
+  async create(userId: string, dto: CreateAnalysisDto) {
+    const cv = await this.prisma.cv.findFirst({
+      where: { id: dto.cvId, userId, deletedAt: null },
+      select: { status: true },
+    });
+    if (!cv) throw new NotFoundException('CV not found');
+    if (cv.status === ProcessingStatus.PROCESSING) {
+      throw new BadRequestException(
+        'Your CV is still being read. Please try again in a moment.',
+      );
+    }
+    if (cv.status === ProcessingStatus.FAILED) {
+      throw new BadRequestException(
+        'This CV could not be read. Please try uploading it again.',
+      );
+    }
+
+    const job = await this.prisma.jobDescription.findFirst({
+      where: { id: dto.jobId, userId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!job) throw new NotFoundException('Job description not found');
+
+    const analysis = await this.prisma.analysis.create({
+      data: {
+        userId,
+        cvId: dto.cvId,
+        jobDescriptionId: dto.jobId,
+        stage: AnalysisStage.EXTRACTING,
+      },
+      select: { id: true, status: true },
+    });
+
+    void this.run(analysis.id); // in the background. run() handles its own errors.
+
+    return analysis;
+  }
+
+  // The state of an analysis and, once it is finished, the whole result
+  async getOne(userId: string, analysisId: string) {
+    const analysis = await this.prisma.analysis.findFirst({
+      where: { id: analysisId, userId },
+      select: {
+        id: true,
+        status: true,
+        stage: true,
+        totalScore: true,
+        warning: true,
+        summary: true,
+        strengths: true,
+        improvements: true,
+        errorMessage: true,
+        createdAt: true,
+        completedAt: true,
+        cv: {
+          select: {
+            id: true,
+            attachment: { select: { originalName: true } },
+          },
+        },
+        jobDescription: { select: { id: true, title: true, company: true } },
+        scores: {
+          select: {
+            category: true,
+            weight: true,
+            points: true,
+            level: true,
+            reason: true,
+            evidence: true,
+          },
+        },
+        skills: {
+          select: { skill: true, importance: true, result: true, note: true },
+        },
+        recommendations: {
+          select: {
+            severity: true,
+            category: true,
+            title: true,
+            problem: true,
+            suggestion: true,
+          },
+        },
+      },
+    });
+    if (!analysis) throw new NotFoundException('Analysis not found');
+
+    const { cv, scores, skills, recommendations, ...rest } = analysis;
+
+    return {
+      ...rest,
+      band: analysis.totalScore === null ? null : getBand(analysis.totalScore),
+      cv: { id: cv.id, fileName: cv.attachment.originalName },
+      // The category bars, in the order of the proposal. percent = how much of its weight it earned.
+      categories: [...scores]
+        .sort(
+          (a, b) =>
+            CATEGORY_ORDER.indexOf(a.category) -
+            CATEGORY_ORDER.indexOf(b.category),
+        )
+        .map((score) => ({
+          ...score,
+          percent: Math.round((score.points / score.weight) * 100),
+        })),
+      // Must-have skills first
+      skills: [...skills].sort(
+        (a, b) =>
+          Number(a.importance === 'NICE_TO_HAVE') -
+          Number(b.importance === 'NICE_TO_HAVE'),
+      ),
+      // The most important recommendations first
+      recommendations: [...recommendations].sort(
+        (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
+      ),
+    };
+  }
+
+  // The whole analysis, step by step
+  private async run(analysisId: string) {
+    const startedAt = Date.now();
+
+    try {
+      // Load what we need
+      const analysis = await this.prisma.analysis.findUniqueOrThrow({
+        where: { id: analysisId },
+        select: {
+          jobDescriptionId: true,
+          cv: {
+            select: {
+              extractedText: true,
+              qualityScore: true,
+              parsedData: true,
+              user: { select: { firstName: true, lastName: true } },
+            },
+          },
+          jobDescription: {
+            select: { title: true, company: true, description: true },
+          },
+        },
+      });
+
+      const cv = analysis.cv.parsedData as unknown as ParsedCv | null;
+      if (!cv) throw new Error('The CV has not been read yet');
+
+      // EXTRACTING: the CV was read at upload. Make sure the job was read too.
+      const job = await this.jobParsing.ensureParsed(analysis.jobDescriptionId);
+
+      // SKILLS: compare the skills of the job with the skills of the CV
+      await this.setStage(analysisId, AnalysisStage.SKILLS);
+      const cvSkills = collectCvSkills(cv);
+      const cvFields = cv.education
+        .map((entry) => entry.field)
+        .filter((field): field is string => field !== null);
+
+      const vectors = await this.embedAll([
+        ...job.mustHaveSkills,
+        ...job.niceToHaveSkills,
+        ...cvSkills,
+        ...job.degreeFields,
+        ...cvFields,
+      ]);
+
+      // How alike two texts are: 1 = same meaning. A text without a vector counts as 0.
+      const similarity = (a: string, b: string) => {
+        const first = vectors.get(keyOf(a));
+        const second = vectors.get(keyOf(b));
+        return first && second ? cosineSimilarity(first, second) : 0;
+      };
+
+      const skills = scoreSkills({
+        mustHave: job.mustHaveSkills,
+        niceToHave: job.niceToHaveSkills,
+        cvSkills,
+        similarity,
+      });
+
+      // For tuning the "related skill" threshold
+      for (const match of skills.matches) {
+        if (match.result !== 'EXACT') {
+          this.logger.log(
+            `Skill "${match.skill}": ${match.result}${match.matchedWith ? ` (with "${match.matchedWith}")` : ''}, best similarity ${match.similarity?.toFixed(2) ?? 'none'}`,
+          );
+        }
+      }
+
+      // COMPARING: years of experience, degree and languages
+      await this.setStage(analysisId, AnalysisStage.COMPARING);
+      const candidateYears = calculateYears(cv.roles);
+      const education = scoreEducation({
+        education: cv.education,
+        degreeLevel: job.degreeLevel,
+        degreeOrEquivalentExperience: job.degreeOrEquivalentExperience,
+        degreeFields: job.degreeFields,
+        fieldSimilarity: similarity,
+      });
+      const languages = scoreLanguages(cv.languages, job.languages);
+
+      // RECOMMENDATIONS: the model rates the rest and writes the advice
+      await this.setStage(analysisId, AnalysisStage.RECOMMENDATIONS);
+      const { cleanedText } = cleanCvText(
+        analysis.cv.extractedText,
+        analysis.cv.user,
+      );
+      const { judgement, tokensUsed } = await this.judgement.judge({
+        cleanedCvText: cleanedText,
+        jobTitle: analysis.jobDescription.title,
+        company: analysis.jobDescription.company,
+        jobDescription: analysis.jobDescription.description,
+        job,
+        skillMatches: skills.matches,
+      });
+
+      // Experience: the years (our code) averaged with the relevance (the model).
+      // It only applies if the job asks for years of experience.
+      const experience = isExperienceRequired(job.requiredYears)
+        ? (yearsRatio(candidateYears, job.requiredYears) +
+            ratingShare(judgement.experienceRelevance.level)) /
+          2
+        : null;
+
+      // Put everything together. null = the category does not apply to this job.
+      const result = combineScores(
+        {
+          SKILLS: skills.ratio,
+          EXPERIENCE: experience,
+          EDUCATION: education,
+          PROJECTS: ratingShare(judgement.projects.level),
+          CERTIFICATIONS:
+            job.certifications.length > 0
+              ? ratingShare(judgement.certifications.level)
+              : null,
+          LANGUAGES: languages,
+          CV_QUALITY: (analysis.cv.qualityScore ?? 0) / 100,
+          EXTRAS:
+            job.extras.length > 0 ? ratingShare(judgement.extras.level) : null,
+        },
+        countMissingMustHaves(skills.matches),
+      );
+
+      // The explanation shown with each category
+      const found = skills.matches.filter(
+        (match) => match.result !== 'MISSING',
+      ).length;
+      const details: Record<
+        Category,
+        { level: number | null; reason: string | null; evidence: string | null }
+      > = {
+        SKILLS: {
+          level: null,
+          reason: `${found} of ${skills.matches.length} skills of the job were found in the CV`,
+          evidence: null,
+        },
+        EXPERIENCE: {
+          level: judgement.experienceRelevance.level,
+          reason: `${candidateYears.toFixed(1)} years shown in the CV, ${job.requiredYears ?? 0} asked. ${judgement.experienceRelevance.reason}`,
+          evidence: judgement.experienceRelevance.evidence,
+        },
+        EDUCATION: {
+          level: null,
+          reason: 'Degree level and field compared with the requirement',
+          evidence: null,
+        },
+        PROJECTS: {
+          level: judgement.projects.level,
+          reason: judgement.projects.reason,
+          evidence: judgement.projects.evidence,
+        },
+        CERTIFICATIONS: {
+          level: judgement.certifications.level,
+          reason: judgement.certifications.reason,
+          evidence: judgement.certifications.evidence,
+        },
+        LANGUAGES: {
+          level: null,
+          reason: 'Required languages compared with the CV',
+          evidence: null,
+        },
+        CV_QUALITY: {
+          level: null,
+          reason: `CV quality score: ${analysis.cv.qualityScore ?? 0} out of 100`,
+          evidence: null,
+        },
+        EXTRAS: {
+          level: judgement.extras.level,
+          reason: judgement.extras.reason,
+          evidence: judgement.extras.evidence,
+        },
+      };
+
+      // Save everything in one step
+      await this.prisma.$transaction([
+        this.prisma.analysis.update({
+          where: { id: analysisId },
+          data: {
+            status: ProcessingStatus.COMPLETED,
+            stage: null,
+            totalScore: result.total,
+            warning: result.warning,
+            summary: judgement.summary,
+            strengths: judgement.strengths,
+            improvements: judgement.improvements,
+            llmModel: this.openai.modelName,
+            durationMs: Date.now() - startedAt,
+            tokensUsed,
+            completedAt: new Date(),
+          },
+        }),
+        this.prisma.analysisScore.createMany({
+          data: result.categories.map((item) => ({
+            analysisId,
+            category: item.category,
+            weight: item.weight,
+            points: item.points,
+            ...details[item.category],
+          })),
+        }),
+        this.prisma.analysisSkill.createMany({
+          data: skills.matches.map((match) => ({
+            analysisId,
+            skill: match.skill,
+            importance: match.importance,
+            result: match.result,
+            note:
+              match.result === 'RELATED'
+                ? `Related to "${match.matchedWith}" in your CV (a similar skill, not the same one).`
+                : match.result === 'MISSING'
+                  ? match.importance === 'MUST_HAVE'
+                    ? 'Required by the job description but not found in your CV.'
+                    : 'Listed as a nice-to-have but not found in your CV.'
+                  : null,
+          })),
+        }),
+        this.prisma.recommendation.createMany({
+          data: judgement.recommendations.map((item) => ({
+            analysisId,
+            severity: item.severity,
+            category: item.category,
+            title: item.title,
+            problem: item.problem,
+            suggestion: item.suggestion,
+          })),
+        }),
+      ]);
+    } catch (error) {
+      this.logger.error(
+        `Analysis ${analysisId} failed`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      await this.prisma.analysis.updateMany({
+        where: { id: analysisId },
+        data: {
+          status: ProcessingStatus.FAILED,
+          stage: null,
+          errorMessage:
+            'The analysis could not be completed. Please try again.',
+          durationMs: Date.now() - startedAt,
+        },
+      });
+    }
+  }
+
+  private async setStage(analysisId: string, stage: AnalysisStage) {
+    await this.prisma.analysis.update({
+      where: { id: analysisId },
+      data: { stage },
+    });
+  }
+
+  // Embeds every distinct text once. Returns the vectors by text.
+  private async embedAll(texts: string[]) {
+    const unique = [
+      ...new Map(
+        texts
+          .filter((text) => text.trim().length > 0)
+          .map((text) => [keyOf(text), text.trim()]),
+      ).values(),
+    ];
+
+    const vectors = await this.openai.embed(unique);
+    return new Map(unique.map((text, index) => [keyOf(text), vectors[index]]));
+  }
+}

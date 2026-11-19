@@ -4,11 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '../generated/prisma/client';
-import { AttachmentType } from '../generated/prisma/enums';
+import { Prisma } from '../generated/prisma/client';
+import { AttachmentType, ProcessingStatus } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import type { FileUpload } from '../storage/file-upload';
 import { StorageService } from '../storage/storage.service';
+import { CvParsingService } from './cv-parsing.service';
 import { CV_CONTENT_TYPES, detectCvFileType, extractCvText } from './cv-text';
 import { ListCvsQueryDto } from './dto/list-cvs-query.dto';
 
@@ -46,6 +47,7 @@ export class CvsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly parsing: CvParsingService,
   ) {}
 
   async upload(userId: string, file: FileUpload | undefined) {
@@ -87,8 +89,9 @@ export class CvsService {
     );
 
     // 4. Save the file's row and the CV's row together
+    let cv: CvRow;
     try {
-      const cv = await this.prisma.cv.create({
+      cv = await this.prisma.cv.create({
         data: {
           extractedText: text,
           user: { connect: { id: userId } },
@@ -105,12 +108,27 @@ export class CvsService {
         },
         select: cvSelect,
       });
-      return toCvSummary(cv);
     } catch (error) {
       // The database failed: remove the file we just uploaded
       await this.storage.delete(bucket, objectKey);
       throw error;
     }
+
+    // 5. Start reading the CV in the background. We do not wait for it.
+    this.parsing.start(cv.id);
+
+    return toCvSummary(cv);
+  }
+
+  // Reads the CV again (for example after a failure)
+  async reprocess(userId: string, cvId: string) {
+    const cv = await this.findOwnedCv(userId, cvId);
+
+    await this.prisma.cv.update({
+      where: { id: cv.id },
+      data: { status: ProcessingStatus.PROCESSING },
+    });
+    this.parsing.start(cv.id);
   }
 
   // The user's CVs, newest first. Optional search by file name and filter by type.
@@ -158,9 +176,13 @@ export class CvsService {
         where: { id: cv.id },
         data: { deletedAt: now, extractedText: '' },
       }),
-      this.prisma.attachment.update({
-        where: { id: cv.attachmentId },
-        data: { deletedAt: now },
+      this.prisma.cv.update({
+        where: { id: cv.id },
+        data: {
+          deletedAt: now,
+          extractedText: '',
+          parsedData: Prisma.DbNull, // erase the data read from the CV
+        },
       }),
     ]);
 

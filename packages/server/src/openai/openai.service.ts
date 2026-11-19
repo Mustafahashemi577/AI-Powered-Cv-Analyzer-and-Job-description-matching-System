@@ -20,10 +20,14 @@ export class OpenAiService {
   constructor(config: ConfigService) {
     this.client = new OpenAI({
       apiKey: config.getOrThrow<string>('OPENAI_API_KEY'),
-      timeout: 60_000,
+      timeout: 120_000,
     });
     this.model = config.getOrThrow<string>('OPENAI_MODEL');
     this.embeddingModel = config.getOrThrow<string>('OPENAI_EMBEDDING_MODEL');
+  }
+
+  get modelName() {
+    return this.model;
   }
 
   async askForJson<T extends z.ZodType>(options: AskForJsonOptions<T>) {

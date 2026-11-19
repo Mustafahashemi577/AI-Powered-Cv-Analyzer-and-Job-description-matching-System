@@ -1,4 +1,6 @@
 import AppLayout from "@/components/layout/AppLayout";
+import AnalysisPage from "@/features/analyses/pages/AnalysisPage";
+import AnalyzePage from "@/features/analyses/pages/AnalyzePage";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import SignupPage from "@/features/auth/pages/SignupPage";
 import CvsPage from "@/features/cvs/pages/CvsPage";
@@ -29,10 +31,8 @@ export default function App() {
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/new" element={<NewJobPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
-          <Route
-            path="/analyze"
-            element={<ComingSoonPage title="Analyze CV" />}
-          />
+          <Route path="/analyze" element={<AnalyzePage />} />
+          <Route path="/analyses/:id" element={<AnalysisPage />} />
           <Route
             path="/history"
             element={<ComingSoonPage title="Analysis History" />}

@@ -3,8 +3,8 @@ import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { ListJobsQueryDto } from './dto/list-jobs-query.dto';
+import { JobParsingService } from './job-parsing.service';
 
-// What a job card needs
 const jobListSelect = {
   id: true,
   title: true,
@@ -26,7 +26,10 @@ function toJobSummary(job: JobListRow) {
 
 @Injectable()
 export class JobsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly parsing: JobParsingService,
+  ) {}
 
   async create(userId: string, dto: CreateJobDto) {
     // Remove duplicate skills, ignoring upper/lower case ("Node.js" = "node.js")
@@ -49,16 +52,16 @@ export class JobsService {
       select: jobListSelect,
     });
 
+    this.parsing.start(job.id);
+
     return toJobSummary(job);
   }
 
-  // The user's jobs, newest first. Optional search in the title or the company.
   async list(userId: string, query: ListJobsQueryDto) {
     const jobs = await this.prisma.jobDescription.findMany({
       where: {
         userId,
         deletedAt: null,
-        // Without a search text, this condition is simply ignored
         OR: query.search
           ? [
               { title: { contains: query.search, mode: 'insensitive' } },
