@@ -54,6 +54,33 @@ export type Analysis = {
   recommendations: AnalysisRecommendation[];
 };
 
+// One row of the history table
+export type AnalysisListItem = {
+  id: string;
+  status: ProcessingStatus;
+  totalScore: number | null; // empty while processing or after a failure
+  band: Band | null;
+  createdAt: string;
+  cv: { id: string; fileName: string };
+  jobDescription: { id: string; title: string; company: string | null };
+};
+
+// One page of the history, as the server sends it
+export type AnalysisList = {
+  items: AnalysisListItem[];
+  page: number;
+  totalPages: number;
+  total: number;
+};
+
+export type AnalysisFilters = {
+  search: string;
+  days: "" | "7" | "30" | "90"; // "" means any date
+  score: "" | Band; // "" means any score
+  status: "" | ProcessingStatus; // "" means any status
+  page: number;
+};
+
 // The server answers at once and keeps working in the background
 export async function startAnalysis(payload: { cvId: string; jobId: string }) {
   const { data } = await api.post<{ id: string }>("/analyses", payload);
@@ -63,4 +90,22 @@ export async function startAnalysis(payload: { cvId: string; jobId: string }) {
 export async function getAnalysis(id: string) {
   const { data } = await api.get<Analysis>(`/analyses/${id}`);
   return data;
+}
+
+export async function listAnalyses(filters: AnalysisFilters) {
+  const { data } = await api.get<AnalysisList>("/analyses", {
+    // Empty values are left out of the request, because the server rejects them
+    params: {
+      search: filters.search || undefined,
+      days: filters.days || undefined,
+      score: filters.score || undefined,
+      status: filters.status || undefined,
+      page: filters.page,
+    },
+  });
+  return data;
+}
+
+export async function deleteAnalysis(id: string) {
+  await api.delete(`/analyses/${id}`);
 }

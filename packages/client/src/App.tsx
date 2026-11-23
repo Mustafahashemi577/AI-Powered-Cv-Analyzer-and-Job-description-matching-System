@@ -1,10 +1,10 @@
 import AppLayout from "@/components/layout/AppLayout";
 import AnalysisPage from "@/features/analyses/pages/AnalysisPage";
 import AnalyzePage from "@/features/analyses/pages/AnalyzePage";
+import HistoryPage from "@/features/analyses/pages/HistoryPage";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import SignupPage from "@/features/auth/pages/SignupPage";
 import CvsPage from "@/features/cvs/pages/CvsPage";
-import ComingSoonPage from "@/features/dashboard/pages/ComingSoonPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import JobDetailPage from "@/features/jobs/pages/JobDetailPage";
 import JobsPage from "@/features/jobs/pages/JobsPage";
@@ -33,14 +33,7 @@ export default function App() {
           <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route path="/analyze" element={<AnalyzePage />} />
           <Route path="/analyses/:id" element={<AnalysisPage />} />
-          <Route
-            path="/history"
-            element={<ComingSoonPage title="Analysis History" />}
-          />
-          <Route
-            path="/recommendations"
-            element={<ComingSoonPage title="Recommendations" />}
-          />
+          <Route path="/history" element={<HistoryPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

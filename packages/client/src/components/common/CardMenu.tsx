@@ -36,7 +36,12 @@ export default function CardMenu({ label, items }: CardMenuProps) {
   }, [open]);
 
   return (
-    <div ref={menuRef} className="relative">
+    // data-menu-open lets the card know that its menu is open (see the cards)
+    <div
+      ref={menuRef}
+      className="relative"
+      data-menu-open={open ? "" : undefined}
+    >
       <Button
         variant="ghost"
         size="icon"

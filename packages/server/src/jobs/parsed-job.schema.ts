@@ -29,6 +29,11 @@ export const ParsedJobSchema = z.object({
   degreeFields: z
     .array(z.string())
     .describe('Accepted fields of study, e.g. ["Computer Science"]'),
+  currentStudiesAccepted: z
+    .boolean()
+    .describe(
+      'true if the posting accepts candidates who are still studying for the degree',
+    ),
   degreeOrEquivalentExperience: z
     .boolean()
     .describe('true if the posting accepts experience instead of a degree'),

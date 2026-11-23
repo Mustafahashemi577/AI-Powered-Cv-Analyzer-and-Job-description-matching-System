@@ -11,6 +11,19 @@ const RatingSchema = z.object({
     ),
 });
 
+const SkillReviewSchema = z.object({
+  skill: z
+    .string()
+    .describe('The skill exactly as listed under UNMATCHED SKILLS'),
+  verdict: z.enum(['EXACT', 'RELATED', 'MISSING']),
+  evidence: z
+    .string()
+    .nullable()
+    .describe(
+      'The line or sentence of the CV that shows the skill, copied word for word, or null',
+    ),
+});
+
 const RecommendationSchema = z.object({
   severity: z.enum(['HIGH', 'MEDIUM', 'LOW']),
   category: z.enum([
@@ -29,6 +42,8 @@ const RecommendationSchema = z.object({
 });
 
 export const JudgementSchema = z.object({
+  // First: the model reviews the skills that the spelling check did not find
+  skillReview: z.array(SkillReviewSchema),
   experienceRelevance: RatingSchema,
   projects: RatingSchema,
   certifications: RatingSchema,

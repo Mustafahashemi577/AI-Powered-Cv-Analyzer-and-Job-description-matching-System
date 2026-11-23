@@ -20,7 +20,7 @@ export default function CvCard({
   onDelete,
 }: CvCardProps) {
   return (
-    <div className="glass p-5">
+    <div className="glass relative p-5 has-[[data-menu-open]]:z-10">
       <div className="flex items-start gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
           <FileText className="size-5" aria-hidden />

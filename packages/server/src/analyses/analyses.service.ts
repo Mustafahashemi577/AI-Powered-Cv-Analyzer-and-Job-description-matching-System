@@ -7,11 +7,13 @@ import {
 } from '@nestjs/common';
 import { cleanCvText } from '../cvs/clean-cv-text';
 import type { ParsedCv } from '../cvs/parsed-cv.schema';
+import type { Prisma } from '../generated/prisma/client';
 import { AnalysisStage, ProcessingStatus } from '../generated/prisma/enums';
 import { JobParsingService } from '../jobs/job-parsing.service';
 import { OpenAiService } from '../openai/openai.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAnalysisDto } from './dto/create-analysis.dto';
+import { ListAnalysesQueryDto } from './dto/list-analyses-query.dto';
 import { JudgementService } from './judgement.service';
 import { combineScores, getBand } from './scoring/combine';
 import { cosineSimilarity } from './scoring/cosine-similarity';
@@ -22,13 +24,20 @@ import {
   yearsRatio,
 } from './scoring/experience';
 import { scoreLanguages } from './scoring/languages';
-import { BASE_WEIGHTS, type Category } from './scoring/scoring.config';
 import {
+  BAND_GOOD,
+  BAND_PARTIAL,
+  BAND_STRONG,
+  BASE_WEIGHTS,
+  type Category,
+} from './scoring/scoring.config';
+import {
+  applySkillReview,
   collectCvSkills,
   countMissingMustHaves,
   scoreSkills,
+  skillsRatio,
 } from './scoring/skills';
-
 // The key under which the embedding of a text is kept
 const keyOf = (text: string) => text.trim().toLowerCase();
 
@@ -37,6 +46,17 @@ const ratingShare = (level: number) => Math.min(4, Math.max(0, level)) / 4;
 
 const CATEGORY_ORDER = Object.keys(BASE_WEIGHTS);
 const SEVERITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+
+const PAGE_SIZE = 10;
+
+// The score filter: each band is a range of the total score.
+// The numbers come from scoring.config.ts, so there is only one place to change them.
+const SCORE_RANGES = {
+  STRONG: { gte: BAND_STRONG },
+  GOOD: { gte: BAND_GOOD, lt: BAND_STRONG },
+  PARTIAL: { gte: BAND_PARTIAL, lt: BAND_GOOD },
+  WEAK: { lt: BAND_PARTIAL },
+};
 
 @Injectable()
 export class AnalysesService implements OnModuleInit {
@@ -180,6 +200,80 @@ export class AnalysesService implements OnModuleInit {
     };
   }
 
+  // The history: the user's analyses, newest first, one page at a time
+  async list(userId: string, query: ListAnalysesQueryDto) {
+    const page = query.page ?? 1;
+
+    // Start with "all analyses of this user", then add one rule for each chosen filter
+    const where: Prisma.AnalysisWhereInput = { userId };
+    if (query.status) where.status = query.status;
+    if (query.score) where.totalScore = SCORE_RANGES[query.score];
+    if (query.days) {
+      where.createdAt = {
+        gte: new Date(Date.now() - query.days * 24 * 60 * 60 * 1000),
+      };
+    }
+    if (query.search) {
+      where.jobDescription = {
+        title: { contains: query.search, mode: 'insensitive' },
+      };
+    }
+
+    // Count all matching rows (for "Page 1 of N") and read only the rows of this page
+    const [total, analyses] = await this.prisma.$transaction([
+      this.prisma.analysis.count({ where }),
+      this.prisma.analysis.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        select: {
+          id: true,
+          status: true,
+          totalScore: true,
+          createdAt: true,
+          cv: {
+            select: {
+              id: true,
+              attachment: { select: { originalName: true } },
+            },
+          },
+          jobDescription: { select: { id: true, title: true, company: true } },
+        },
+      }),
+    ]);
+
+    return {
+      items: analyses.map(({ cv, ...analysis }) => ({
+        ...analysis,
+        band:
+          analysis.totalScore === null ? null : getBand(analysis.totalScore),
+        cv: { id: cv.id, fileName: cv.attachment.originalName },
+      })),
+      page,
+      totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+      total,
+    };
+  }
+
+  // Deletes one analysis. Its scores, skills and recommendations are deleted with it.
+  async remove(userId: string, analysisId: string) {
+    const analysis = await this.prisma.analysis.findFirst({
+      where: { id: analysisId, userId },
+      select: { status: true },
+    });
+    if (!analysis) throw new NotFoundException('Analysis not found');
+
+    // A running analysis is still writing its result, so it cannot be deleted yet
+    if (analysis.status === ProcessingStatus.PROCESSING) {
+      throw new BadRequestException(
+        'This analysis is still running. Please wait until it finishes.',
+      );
+    }
+
+    await this.prisma.analysis.delete({ where: { id: analysisId } });
+  }
+  // The whole analysis, step by step
   // The whole analysis, step by step
   private async run(analysisId: string) {
     const startedAt = Date.now();
@@ -210,7 +304,7 @@ export class AnalysesService implements OnModuleInit {
       // EXTRACTING: the CV was read at upload. Make sure the job was read too.
       const job = await this.jobParsing.ensureParsed(analysis.jobDescriptionId);
 
-      // SKILLS: compare the skills of the job with the skills of the CV
+      // SKILLS: the first look (same skill under another spelling, or a similar meaning)
       await this.setStage(analysisId, AnalysisStage.SKILLS);
       const cvSkills = collectCvSkills(cv);
       const cvFields = cv.education
@@ -232,21 +326,12 @@ export class AnalysesService implements OnModuleInit {
         return first && second ? cosineSimilarity(first, second) : 0;
       };
 
-      const skills = scoreSkills({
+      const firstLook = scoreSkills({
         mustHave: job.mustHaveSkills,
         niceToHave: job.niceToHaveSkills,
         cvSkills,
         similarity,
       });
-
-      // For tuning the "related skill" threshold
-      for (const match of skills.matches) {
-        if (match.result !== 'EXACT') {
-          this.logger.log(
-            `Skill "${match.skill}": ${match.result}${match.matchedWith ? ` (with "${match.matchedWith}")` : ''}, best similarity ${match.similarity?.toFixed(2) ?? 'none'}`,
-          );
-        }
-      }
 
       // COMPARING: years of experience, degree and languages
       await this.setStage(analysisId, AnalysisStage.COMPARING);
@@ -255,12 +340,13 @@ export class AnalysesService implements OnModuleInit {
         education: cv.education,
         degreeLevel: job.degreeLevel,
         degreeOrEquivalentExperience: job.degreeOrEquivalentExperience,
+        currentStudiesAccepted: job.currentStudiesAccepted,
         degreeFields: job.degreeFields,
         fieldSimilarity: similarity,
       });
       const languages = scoreLanguages(cv.languages, job.languages);
 
-      // RECOMMENDATIONS: the model rates the rest and writes the advice
+      // RECOMMENDATIONS: the model reviews the skills still unmatched, rates the rest, writes the advice
       await this.setStage(analysisId, AnalysisStage.RECOMMENDATIONS);
       const { cleanedText } = cleanCvText(
         analysis.cv.extractedText,
@@ -272,7 +358,21 @@ export class AnalysesService implements OnModuleInit {
         company: analysis.jobDescription.company,
         jobDescription: analysis.jobDescription.description,
         job,
-        skillMatches: skills.matches,
+        skillMatches: firstLook.matches,
+      });
+
+      // The second look: the model's verdicts count only with a real quote from the CV
+      const matches = applySkillReview(
+        firstLook.matches,
+        judgement.skillReview,
+      );
+
+      // For tuning: what the first look found, and the final result
+      firstLook.matches.forEach((before, index) => {
+        if (before.result === 'EXACT') return;
+        this.logger.log(
+          `Skill "${before.skill}": first look ${before.result} (closest "${before.closest ?? 'none'}", similarity ${before.similarity?.toFixed(2) ?? 'none'}) -> final ${matches[index].result}`,
+        );
       });
 
       // Experience: the years (our code) averaged with the relevance (the model).
@@ -286,7 +386,7 @@ export class AnalysesService implements OnModuleInit {
       // Put everything together. null = the category does not apply to this job.
       const result = combineScores(
         {
-          SKILLS: skills.ratio,
+          SKILLS: skillsRatio(matches),
           EXPERIENCE: experience,
           EDUCATION: education,
           PROJECTS: ratingShare(judgement.projects.level),
@@ -299,11 +399,11 @@ export class AnalysesService implements OnModuleInit {
           EXTRAS:
             job.extras.length > 0 ? ratingShare(judgement.extras.level) : null,
         },
-        countMissingMustHaves(skills.matches),
+        countMissingMustHaves(matches),
       );
 
       // The explanation shown with each category
-      const found = skills.matches.filter(
+      const found = matches.filter(
         (match) => match.result !== 'MISSING',
       ).length;
       const details: Record<
@@ -312,7 +412,7 @@ export class AnalysesService implements OnModuleInit {
       > = {
         SKILLS: {
           level: null,
-          reason: `${found} of ${skills.matches.length} skills of the job were found in the CV`,
+          reason: `${found} of ${matches.length} skills of the job were found in the CV`,
           evidence: null,
         },
         EXPERIENCE: {
@@ -380,7 +480,7 @@ export class AnalysesService implements OnModuleInit {
           })),
         }),
         this.prisma.analysisSkill.createMany({
-          data: skills.matches.map((match) => ({
+          data: matches.map((match) => ({
             analysisId,
             skill: match.skill,
             importance: match.importance,

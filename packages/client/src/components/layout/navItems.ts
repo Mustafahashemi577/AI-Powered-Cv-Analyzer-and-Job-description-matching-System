@@ -3,7 +3,6 @@ import {
   FileText,
   History,
   LayoutDashboard,
-  Lightbulb,
   Settings,
   Sparkles,
   User as UserIcon,
@@ -22,7 +21,6 @@ export const workspaceNav: NavItem[] = [
   { to: "/jobs", label: "Job Descriptions", icon: Briefcase },
   { to: "/analyze", label: "Analyze CV", icon: Sparkles },
   { to: "/history", label: "Analysis History", icon: History },
-  { to: "/recommendations", label: "Recommendations", icon: Lightbulb },
 ];
 
 export const accountNav: NavItem[] = [

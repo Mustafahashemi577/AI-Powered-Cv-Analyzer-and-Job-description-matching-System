@@ -18,22 +18,23 @@ type JudgeInput = {
 const squash = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Keeps a quote only if it really appears in the CV (the model must not invent evidence)
-function verifiedQuote(quote: string | null, cvText: string) {
-  if (!quote || quote.trim().length < 8) return null;
+function verifiedQuote(quote: string | null, cvText: string, minLength = 8) {
+  if (!quote || quote.trim().length < minLength) return null;
   return squash(cvText).includes(squash(quote)) ? quote : null;
 }
 
-// The text we send: the job, our own skill results, and the CV
+// The text we send: the job, the skills still to review, and the CV
 function buildInput(input: JudgeInput) {
-  const missing = input.skillMatches
-    .filter((match) => match.result === 'MISSING')
-    .map(
-      (match) =>
-        `${match.skill} (${match.importance === 'MUST_HAVE' ? 'must-have' : 'nice-to-have'})`,
-    );
-  const related = input.skillMatches
-    .filter((match) => match.result === 'RELATED')
-    .map((match) => `${match.skill} (the CV has ${match.matchedWith})`);
+  const unmatched = input.skillMatches
+    .filter((match) => match.result !== 'EXACT')
+    .map((match) => {
+      const importance =
+        match.importance === 'MUST_HAVE' ? 'must-have' : 'nice-to-have';
+      const hint = match.closest
+        ? `closest skill in the CV list: ${match.closest} (${(match.similarity ?? 0).toFixed(2)})`
+        : 'no similar skill in the CV list';
+      return `- ${match.skill} (${importance}; ${hint})`;
+    });
 
   return [
     '=== JOB ===',
@@ -42,9 +43,8 @@ function buildInput(input: JudgeInput) {
     `Requirements (structured): ${JSON.stringify(input.job)}`,
     `Posting text:\n${input.jobDescription}`,
     '',
-    '=== SKILL RESULTS (our own matching) ===',
-    `Missing: ${missing.join(', ') || 'none'}`,
-    `Related only: ${related.join(', ') || 'none'}`,
+    '=== UNMATCHED SKILLS (to review) ===',
+    unmatched.length > 0 ? unmatched.join('\n') : 'none',
     '',
     '=== CV (personal details removed) ===',
     input.cleanedCvText,
@@ -72,6 +72,10 @@ export class JudgementService {
     return {
       judgement: {
         ...data,
+        skillReview: data.skillReview.map((review) => ({
+          ...review,
+          evidence: verifiedQuote(review.evidence, input.cleanedCvText, 4),
+        })),
         experienceRelevance: checked(data.experienceRelevance),
         projects: checked(data.projects),
         certifications: checked(data.certifications),

@@ -6,6 +6,10 @@ Rules:
 - Use only what is written in the CV. Never guess or invent anything.
   If something is not stated, use null (or an empty list).
 - skills: every technical skill, tool, programming language or framework.
+  Return ONE skill per item, with its common short name. Split lists into separate items
+  ("HTML5 and CSS3" becomes "HTML" and "CSS", "Git and GitHub" becomes "Git" and "GitHub").
+  Leave out version numbers ("HTML5" becomes "HTML", "Python 3" becomes "Python")
+  and level words such as "basic" or "familiar with".
   evidence = USED when the CV describes using it in a job, project or course.
   evidence = LISTED when it only appears in a list.
 - roles: jobs and internships. Dates as YYYY-MM when possible, "present" for a current role.

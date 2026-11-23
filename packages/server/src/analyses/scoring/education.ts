@@ -19,6 +19,7 @@ type ScoreEducationInput = {
   education: ParsedCv['education'];
   degreeLevel: ParsedJob['degreeLevel'];
   degreeOrEquivalentExperience: boolean;
+  currentStudiesAccepted: boolean; // the job accepts students who are still studying
   degreeFields: string[];
   // How alike two fields of study are, from 0 to 1 (the embeddings in the real app)
   fieldSimilarity: (jobField: string, cvField: string) => number;
@@ -45,8 +46,10 @@ export function scoreEducation(input: ScoreEducationInput): number | null {
   // Part 1: the level of the degree
   let levelRatio = 0;
   if (bestDone >= required) levelRatio = 1;
-  else if (bestInProgress >= required) levelRatio = IN_PROGRESS_CREDIT;
-  else if (Math.max(bestDone, bestInProgress) === required - 1)
+  else if (bestInProgress >= required) {
+    // A student gets full credit when the job accepts current studies
+    levelRatio = input.currentStudiesAccepted ? 1 : IN_PROGRESS_CREDIT;
+  } else if (Math.max(bestDone, bestInProgress) === required - 1)
     levelRatio = 0.5;
 
   // Part 2: the field of study (only if the job names fields)
