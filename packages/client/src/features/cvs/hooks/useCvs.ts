@@ -29,12 +29,15 @@ export function useUploadCv() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cvs"] }),
   });
 }
-
 export function useDeleteCv() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteCv,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cvs"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cvs"] });
+      // The server also deleted this CV's analyses, so the history is outdated
+      queryClient.invalidateQueries({ queryKey: ["analyses"] });
+    },
   });
 }

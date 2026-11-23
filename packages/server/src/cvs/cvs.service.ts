@@ -25,6 +25,10 @@ const cvSelect = {
   attachment: {
     select: { originalName: true, objectKey: true, sizeBytes: true },
   },
+  // How many finished analyses this CV has
+  _count: {
+    select: { analyses: { where: { status: ProcessingStatus.COMPLETED } } },
+  },
 } as const;
 
 type CvRow = Prisma.CvGetPayload<{ select: typeof cvSelect }>;
@@ -38,6 +42,7 @@ function toCvSummary(cv: CvRow) {
     sizeBytes: cv.attachment.sizeBytes,
     status: cv.status,
     qualityScore: cv.qualityScore,
+    analysesCount: cv._count.analyses,
     createdAt: cv.createdAt,
   };
 }

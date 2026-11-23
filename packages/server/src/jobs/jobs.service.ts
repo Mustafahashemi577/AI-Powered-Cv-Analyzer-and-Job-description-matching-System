@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client';
+import { ProcessingStatus, type Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJobDto } from './dto/create-job.dto';
 import { ListJobsQueryDto } from './dto/list-jobs-query.dto';
@@ -12,16 +12,27 @@ const jobListSelect = {
   location: true,
   requiredSkills: true,
   createdAt: true,
+  // Only the newest finished analysis, to show its score on the card
+  analyses: {
+    where: { status: ProcessingStatus.COMPLETED },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+    select: { totalScore: true },
+  },
 } as const;
 
 type JobListRow = Prisma.JobDescriptionGetPayload<{
   select: typeof jobListSelect;
 }>;
 
-// The card shows how many skills are required, not the skills themselves
+// The card shows how many skills are required and the last score, not the details
 function toJobSummary(job: JobListRow) {
-  const { requiredSkills, ...summary } = job;
-  return { ...summary, requirementsCount: requiredSkills.length };
+  const { requiredSkills, analyses, ...summary } = job;
+  return {
+    ...summary,
+    requirementsCount: requiredSkills.length,
+    lastScore: analyses.length > 0 ? analyses[0].totalScore : null,
+  };
 }
 
 @Injectable()

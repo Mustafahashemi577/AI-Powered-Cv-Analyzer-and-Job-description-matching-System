@@ -7,6 +7,7 @@ export type JobSummary = {
   company: string | null;
   location: string | null;
   requirementsCount: number; // how many required skills the user entered
+  lastScore: number | null; // total score of the newest finished analysis
   createdAt: string;
 };
 

@@ -19,6 +19,12 @@ export default function CvCard({
   onDownload,
   onDelete,
 }: CvCardProps) {
+  const count = cv.analysesCount;
+  const analysesLabel =
+    count === 0
+      ? "No analyses yet"
+      : `${count} ${count === 1 ? "analysis" : "analyses"}`;
+
   return (
     <div className="glass relative p-5 has-[[data-menu-open]]:z-10">
       <div className="flex items-start gap-3">
@@ -68,6 +74,9 @@ export default function CvCard({
                 </span>
               </>
             )}
+          </p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">
+            {analysesLabel}
           </p>
         </div>
 

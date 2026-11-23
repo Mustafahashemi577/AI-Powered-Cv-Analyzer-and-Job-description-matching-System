@@ -19,7 +19,7 @@ export default function JobCard({
   const skills = job.requirementsCount;
 
   return (
-    <div className="glass p-5">
+    <div className="glass relative p-5 has-[[data-menu-open]]:z-10">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-medium">{job.title}</p>
@@ -59,8 +59,18 @@ export default function JobCard({
       <div className="mt-6 flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Last score</p>
-          {/* Filled in when analyses exist */}
-          <p className="mt-1 text-3xl">—</p>
+          <p className="mt-1">
+            {job.lastScore === null ? (
+              <span className="text-3xl">—</span>
+            ) : (
+              <>
+                <span className="text-3xl font-light">{job.lastScore}</span>
+                <span className="font-mono text-sm text-muted-foreground">
+                  /100
+                </span>
+              </>
+            )}
+          </p>
         </div>
 
         <div className="text-right font-mono text-xs text-muted-foreground">

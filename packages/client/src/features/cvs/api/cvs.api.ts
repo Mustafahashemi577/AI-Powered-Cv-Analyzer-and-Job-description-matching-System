@@ -8,6 +8,7 @@ export type Cv = {
   sizeBytes: number;
   status: ProcessingStatus;
   qualityScore: number | null; // empty until the CV has been scored
+  analysesCount: number; // finished analyses of this CV
   createdAt: string;
 };
 
