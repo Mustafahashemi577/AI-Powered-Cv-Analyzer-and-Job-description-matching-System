@@ -12,49 +12,71 @@ import { AuthContext } from "../context/AuthContext";
 
 // The picture link is valid for 5 minutes, so we ask for a fresh one every 4
 const REFRESH_EVERY_MS = 4 * 60 * 1000;
+const FIRST_RETRY_MS = 1000;
+const MAX_RETRY_MS = 10000;
+
+function isUnauthorized(error: unknown) {
+  return isAxiosError(error) && error.response?.status === 401;
+}
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const isLoggedIn = user !== null;
+  // undefined means the cookie still needs to be checked. null is a confirmed guest.
+  const [user, setUser] = useState<User | null>();
+  const [reconnecting, setReconnecting] = useState(false);
+  const checking = user === undefined;
+  const signedOut = user === null;
 
-  // When the app opens, ask the server "who am I?"
-  // Success -> we are logged in. 401 -> nobody is logged in.
   useEffect(() => {
-    getMe()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setIsLoading(false));
-  }, []);
+    if (signedOut) {
+      queryClient.clear();
+      return;
+    }
 
-  // When nobody is logged in, forget all cached data,
-  // so the next person to log in never sees it
-  useEffect(() => {
-    if (!isLoggedIn) queryClient.clear();
-  }, [isLoggedIn, queryClient]);
+    const controller = new AbortController();
+    let timer: number;
+    let retryDelay = FIRST_RETRY_MS;
 
-  // While logged in, ask again every 4 minutes to keep the picture link fresh
-  useEffect(() => {
-    if (!isLoggedIn) return;
+    async function checkSession() {
+      try {
+        const profile = await getMe(controller.signal);
+        if (controller.signal.aborted) return;
+        setUser((current) => current === null ? null : profile);
+        setReconnecting(false);
+        retryDelay = FIRST_RETRY_MS;
+        if (!checking) timer = window.setTimeout(checkSession, REFRESH_EVERY_MS);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (isUnauthorized(error)) {
+          setUser(null);
+          setReconnecting(false);
+          return;
+        }
+        if (checking) setReconnecting(true);
+        timer = window.setTimeout(checkSession, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
+      }
+    }
 
-    const timer = setInterval(() => {
-      getMe()
-        .then(setUser)
-        .catch((error: unknown) => {
-          // The session has ended: ProtectedRoute will show the login page
-          if (isAxiosError(error) && error.response?.status === 401) {
-            setUser(null);
-          }
-        });
-    }, REFRESH_EVERY_MS);
+    if (checking) void checkSession();
+    else timer = window.setTimeout(checkSession, REFRESH_EVERY_MS);
 
-    return () => clearInterval(timer);
-  }, [isLoggedIn]);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [checking, signedOut, queryClient]);
 
   const login = async (payload: LoginPayload) => {
     await loginRequest(payload); // the server sets the cookie
-    setUser(await getMe()); // then we load the user
+    try {
+      setUser(await getMe());
+    } catch (error) {
+      if (isUnauthorized(error)) throw error;
+      // The cookie was issued. Resume the session check if the API went away.
+      setReconnecting(true);
+      setUser(undefined);
+    }
   };
 
   const logout = async () => {
@@ -62,8 +84,19 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
+  if (checking) {
+    return (
+      <div
+        role="status"
+        className="grid min-h-dvh place-items-center text-sm text-muted-foreground"
+      >
+        {reconnecting ? "Reconnecting…" : "Loading…"}
+      </div>
+    );
+  }
+
   return (
-    <AuthContext value={{ user, isLoading, login, logout, setUser }}>
+    <AuthContext value={{ user, login, logout, setUser }}>
       {children}
     </AuthContext>
   );

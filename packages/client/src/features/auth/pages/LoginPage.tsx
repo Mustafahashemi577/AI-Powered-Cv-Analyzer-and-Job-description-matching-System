@@ -11,7 +11,7 @@ import { isAxiosError } from "axios";
 import type { ComponentProps } from "react";
 import type { Control } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import AuthLayout from "../components/AuthLayout";
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema, type LoginFormValues } from "../schemas/login.schema";
@@ -50,7 +50,6 @@ function TextField({ control, name, label, ...inputProps }: TextFieldProps) {
 }
 
 const LoginPage = () => {
-  const navigate = useNavigate();
   const { login } = useAuth();
 
   const {
@@ -72,7 +71,6 @@ const LoginPage = () => {
         email: values.email,
         password: values.password,
       });
-      navigate("/dashboard");
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
         setError("root", { message: "Incorrect email or password" });

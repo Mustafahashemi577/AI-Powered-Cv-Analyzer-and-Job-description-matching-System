@@ -49,7 +49,7 @@ export async function logout() {
   return data;
 }
 
-export async function getMe() {
-  const { data } = await api.get<User>("/auth/me");
+export async function getMe(signal?: AbortSignal) {
+  const { data } = await api.get<User>("/auth/me", { signal, timeout: 10000 });
   return data;
 }
