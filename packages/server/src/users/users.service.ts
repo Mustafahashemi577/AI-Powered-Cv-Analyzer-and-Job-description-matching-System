@@ -120,6 +120,42 @@ export class UsersService {
     return this.toProfile(user);
   }
 
+  // Removes the profile picture. The user goes back to the initials.
+  async removePicture(userId: string) {
+    const { profilePicture: picture } = await this.prisma.user.findFirstOrThrow(
+      {
+        where: { id: userId, deletedAt: null },
+        select: {
+          profilePicture: {
+            select: { id: true, bucketName: true, objectKey: true },
+          },
+        },
+      },
+    );
+
+    // No picture: there is nothing to remove
+    if (!picture) return this.getProfile(userId);
+
+    // One step in the database: unlink the picture from the user
+    // and mark its row as deleted
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { profilePicture: { disconnect: true } },
+        select: profileSelect,
+      }),
+      this.prisma.attachment.update({
+        where: { id: picture.id },
+        data: { deletedAt: new Date() },
+      }),
+    ]);
+
+    // Then the file itself is removed from MinIO
+    await this.storage.delete(picture.bucketName, picture.objectKey);
+
+    return this.toProfile(user);
+  }
+
   async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findFirstOrThrow({
       where: { id: userId, deletedAt: null },

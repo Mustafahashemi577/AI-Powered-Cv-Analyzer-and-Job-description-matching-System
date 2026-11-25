@@ -1,4 +1,5 @@
 import Avatar from "@/components/common/Avatar";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormTextField from "@/components/common/FormTextField";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -15,7 +16,11 @@ import type { ChangeEvent } from "react";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
-import { updateProfile, uploadPicture } from "../api/profile.api";
+import {
+  removePicture,
+  updateProfile,
+  uploadPicture,
+} from "../api/profile.api";
 import {
   profileSchema,
   type ProfileFormValues,
@@ -28,8 +33,14 @@ function ProfileContent({ user }: { user: User }) {
   const { setUser } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  // While this is true, the "Remove your photo?" dialog is open
+  const [showRemoveDialog, setShowRemoveDialog] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [saved, setSaved] = useState(false);
+
+  // The photo buttons wait while a photo request is running
+  const isPhotoBusy = isUploading || isRemoving;
 
   const {
     control,
@@ -92,6 +103,20 @@ function ProfileContent({ user }: { user: User }) {
     }
   };
 
+  // The user confirmed in the dialog: remove the photo
+  const confirmRemovePhoto = async () => {
+    setPhotoError("");
+    setIsRemoving(true);
+    try {
+      setUser(await removePicture()); // the avatar goes back to the initials
+    } catch {
+      setPhotoError("Could not remove the photo. Please try again.");
+    } finally {
+      setIsRemoving(false);
+      setShowRemoveDialog(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-3xl">
       <p className="eyebrow">Account</p>
@@ -109,14 +134,37 @@ function ProfileContent({ user }: { user: User }) {
               className="hidden"
               onChange={handlePhotoChange}
             />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isUploading}
-              onClick={() => fileInput.current?.click()}
-            >
-              {isUploading ? "Uploading…" : "Change photo"}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isPhotoBusy}
+                onClick={() => fileInput.current?.click()}
+              >
+                {isUploading
+                  ? "Uploading…"
+                  : user.imageUrl
+                    ? "Change photo"
+                    : "Add photo"}
+              </Button>
+
+              {/* Only when there is a photo to remove */}
+              {user.imageUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-destructive"
+                  disabled={isPhotoBusy}
+                  onClick={() => setShowRemoveDialog(true)}
+                >
+                  Remove photo
+                </Button>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              JPEG, PNG or WebP, up to 2 MB. Photo changes are saved
+              immediately.
+            </p>
             {photoError && (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {photoError}
@@ -203,6 +251,17 @@ function ProfileContent({ user }: { user: User }) {
           </FieldGroup>
         </form>
       </div>
+
+      {/* Asks for confirmation before removing the photo */}
+      <ConfirmDialog
+        open={showRemoveDialog}
+        title="Remove your photo?"
+        description="Your profile photo will be deleted permanently and your initials will be shown instead."
+        confirmLabel="Remove"
+        isLoading={isRemoving}
+        onConfirm={confirmRemovePhoto}
+        onCancel={() => setShowRemoveDialog(false)}
+      />
     </div>
   );
 }

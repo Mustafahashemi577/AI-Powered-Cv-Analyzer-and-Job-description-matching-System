@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -45,6 +46,12 @@ export class UsersController {
     @UploadedFile() file: UploadedImage | undefined,
   ) {
     return this.usersService.updatePicture(req.user.id, file);
+  }
+
+  // Answers with the updated profile, like the upload does
+  @Delete('me/picture')
+  removePicture(@Req() req: AuthRequest) {
+    return this.usersService.removePicture(req.user.id);
   }
 
   @Patch('me/password')

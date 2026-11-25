@@ -19,3 +19,9 @@ export async function uploadPicture(file: File) {
   const { data } = await api.post<User>("/users/me/picture", formData);
   return data;
 }
+
+// Removes the photo. The server answers with the updated profile.
+export async function removePicture() {
+  const { data } = await api.delete<User>("/users/me/picture");
+  return data;
+}
