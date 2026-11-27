@@ -6,6 +6,7 @@ import ProtectedRoute, {
   GuestRoute,
 } from "@/features/auth/components/ProtectedRoute";
 import SignupPage from "@/features/auth/pages/SignupPage";
+import VerifyEmailPage from "@/features/auth/pages/VerifyEmailPage";
 import CvsPage from "@/features/cvs/pages/CvsPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import JobDetailPage from "@/features/jobs/pages/JobDetailPage";
@@ -23,6 +24,7 @@ export default function App() {
       <Route element={<GuestRoute />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/login" element={<LoginPage />} />
       </Route>
 

@@ -16,6 +16,11 @@ export type LoginPayload = {
   password: string;
 };
 
+export type VerifyEmailPayload = {
+  email: string;
+  code: string;
+};
+
 export type SignupResponse = {
   id: string;
 };
@@ -41,6 +46,21 @@ export async function signup(payload: SignupPayload) {
 
 export async function login(payload: LoginPayload) {
   const { data } = await api.post<MessageResponse>("/auth/login", payload);
+  return data;
+}
+
+export async function verifyEmail(payload: VerifyEmailPayload) {
+  const { data } = await api.post<MessageResponse>(
+    "/auth/verify-email",
+    payload,
+  );
+  return data;
+}
+
+export async function resendCode(email: string) {
+  const { data } = await api.post<MessageResponse>("/auth/resend-code", {
+    email,
+  });
   return data;
 }
 

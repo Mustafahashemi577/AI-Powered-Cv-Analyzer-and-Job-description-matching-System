@@ -76,7 +76,6 @@ export default function SignupPage() {
       confirmPassword: "",
     },
   });
-
   const onSubmit = async (values: SignupFormValues) => {
     try {
       await signup({
@@ -87,16 +86,22 @@ export default function SignupPage() {
         dob: values.dob || undefined,
         gender: values.gender || undefined,
       });
-      navigate("/login");
+      navigate("/verify-email", { state: { email: values.email } });
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 409) {
         setError("email", { message: "This email is already registered" });
         return;
       }
+      if (isAxiosError(error) && error.response?.status === 503) {
+        setError("root", {
+          message:
+            "We could not send the verification email. Please try again in a moment.",
+        });
+        return;
+      }
       setError("root", { message: "Something went wrong. Please try again." });
     }
   };
-
   return (
     <AuthLayout>
       <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>

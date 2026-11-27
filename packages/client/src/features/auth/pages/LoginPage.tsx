@@ -11,7 +11,7 @@ import { isAxiosError } from "axios";
 import type { ComponentProps } from "react";
 import type { Control } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import AuthLayout from "../components/AuthLayout";
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema, type LoginFormValues } from "../schemas/login.schema";
@@ -51,6 +51,11 @@ function TextField({ control, name, label, ...inputProps }: TextFieldProps) {
 
 const LoginPage = () => {
   const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // The verify page sends the user here with this mark after a successful verification
+  const justVerified =
+    (location.state as { verified?: boolean } | null)?.verified === true;
 
   const {
     control,
@@ -76,6 +81,12 @@ const LoginPage = () => {
         setError("root", { message: "Incorrect email or password" });
         return;
       }
+      if (isAxiosError(error) && error.response?.status === 403) {
+        // The password is right but the email is not verified yet.
+        // The server has sent a new code, so ask the user to type it.
+        navigate("/verify-email", { state: { email: values.email } });
+        return;
+      }
       setError("root", { message: "Something went wrong. Please try again." });
     }
   };
@@ -86,6 +97,12 @@ const LoginPage = () => {
       <p className="mt-1 text-sm text-muted-foreground">
         Log in to continue analysing your CVs.
       </p>
+
+      {justVerified && (
+        <p role="status" className="mt-4 text-sm text-primary">
+          Email verified. You can log in now.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8">
         <FieldGroup>
