@@ -79,3 +79,8 @@ export type AnalysisSkill = Prisma.AnalysisSkillModel
  * 
  */
 export type Recommendation = Prisma.RecommendationModel
+/**
+ * Model EmailVerification
+ * 
+ */
+export type EmailVerification = Prisma.EmailVerificationModel

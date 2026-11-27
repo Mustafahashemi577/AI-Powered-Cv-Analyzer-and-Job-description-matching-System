@@ -15,7 +15,10 @@ import { UsersService } from '../users/users.service';
 import { ACCESS_TOKEN_COOKIE } from './auth.constants';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { ResendCodeDto } from './dto/resend-code.dto';
 import { SignupDto } from './dto/signup.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
+import { EmailVerificationService } from './email-verification.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthenticatedUser } from './jwt.strategy';
 
@@ -32,6 +35,7 @@ const cookieOptions: CookieOptions = {
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly emailVerification: EmailVerificationService,
     private readonly usersService: UsersService,
     private readonly config: ConfigService,
   ) {}
@@ -40,6 +44,18 @@ export class AuthController {
   @HttpCode(HttpStatus.CREATED)
   signup(@Body() dto: SignupDto) {
     return this.authService.signup(dto);
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.emailVerification.verify(dto.email, dto.code);
+  }
+
+  @Post('resend-code')
+  @HttpCode(HttpStatus.OK)
+  resendCode(@Body() dto: ResendCodeDto) {
+    return this.emailVerification.resend(dto.email);
   }
 
   @Post('login')
