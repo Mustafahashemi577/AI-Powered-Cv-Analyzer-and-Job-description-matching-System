@@ -2,11 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import type { LoginPayload, User } from "../api/auth.api";
+import type { LoginPayload, User, VerifyEmailPayload } from "../api/auth.api";
 import {
   getMe,
   login as loginRequest,
   logout as logoutRequest,
+  verifyEmail as verifyEmailRequest,
 } from "../api/auth.api";
 import { AuthContext } from "../context/AuthContext";
 
@@ -67,8 +68,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [checking, signedOut, queryClient]);
 
-  const login = async (payload: LoginPayload) => {
-    await loginRequest(payload); // the server sets the cookie
+  const loadSession = async () => {
     try {
       setUser(await getMe());
     } catch (error) {
@@ -77,6 +77,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       setReconnecting(true);
       setUser(undefined);
     }
+  };
+
+  const login = async (payload: LoginPayload) => {
+    await loginRequest(payload);
+    await loadSession();
+  };
+
+  const verifyEmail = async (payload: VerifyEmailPayload) => {
+    await verifyEmailRequest(payload);
+    await loadSession();
   };
 
   const logout = async () => {
@@ -96,7 +106,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext value={{ user, login, logout, setUser }}>
+    <AuthContext value={{ user, login, verifyEmail, logout, setUser }}>
       {children}
     </AuthContext>
   );

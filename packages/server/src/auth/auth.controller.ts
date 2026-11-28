@@ -48,8 +48,13 @@ export class AuthController {
 
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
-  verifyEmail(@Body() dto: VerifyEmailDto) {
-    return this.emailVerification.verify(dto.email, dto.code);
+  async verifyEmail(
+    @Body() dto: VerifyEmailDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { token } = await this.authService.verifyEmail(dto);
+    this.setSessionCookie(res, token);
+    return { message: 'Email verified' };
   }
 
   @Post('resend-code')
@@ -65,10 +70,14 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const { token } = await this.authService.login(dto);
+    this.setSessionCookie(res, token);
+    return { message: 'Logged in' };
+  }
+
+  private setSessionCookie(res: Response, token: string) {
     const maxAge =
       Number(this.config.getOrThrow<string>('JWT_EXPIRES_IN_SECONDS')) * 1000;
     res.cookie(ACCESS_TOKEN_COOKIE, token, { ...cookieOptions, maxAge });
-    return { message: 'Logged in' };
   }
 
   @Post('logout')

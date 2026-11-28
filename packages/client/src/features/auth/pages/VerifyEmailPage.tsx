@@ -10,8 +10,9 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import { resendCode, verifyEmail } from "../api/auth.api";
+import { resendCode } from "../api/auth.api";
 import AuthLayout from "../components/AuthLayout";
+import { useAuth } from "../hooks/useAuth";
 
 const CODE_LENGTH = 6;
 const RESEND_WAIT_SECONDS = 60; // the same wait as on the server
@@ -26,6 +27,7 @@ function getServerMessage(error: unknown, fallback: string) {
 }
 
 function VerifyEmailContent({ email }: { email: string }) {
+  const { verifyEmail } = useAuth();
   const navigate = useNavigate();
   const otpInput = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
@@ -60,9 +62,12 @@ function VerifyEmailContent({ email }: { email: string }) {
     setIsVerifying(true);
     try {
       await verifyEmail({ email, code });
-      // Verified: go to the login page, which shows a short message
-      navigate("/login", { replace: true, state: { verified: true } });
     } catch (err) {
+      // The code was accepted, but the browser could not use the session cookie.
+      if (isAxiosError(err) && err.response?.status === 401) {
+        navigate("/login", { replace: true, state: { verified: true } });
+        return;
+      }
       setError(
         getServerMessage(err, "Something went wrong. Please try again."),
       );

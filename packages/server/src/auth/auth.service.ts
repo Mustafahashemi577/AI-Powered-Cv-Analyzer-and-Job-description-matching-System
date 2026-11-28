@@ -9,6 +9,7 @@ import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 import { EmailVerificationService } from './email-verification.service';
 
 @Injectable()
@@ -77,10 +78,16 @@ export class AuthService {
       throw new ForbiddenException('Please verify your email first');
     }
 
-    const payload = { sub: user.id };
+    return this.issueToken(user.id);
+  }
 
-    const accessToken = await this.jwtService.signAsync(payload);
+  async verifyEmail(dto: VerifyEmailDto) {
+    const userId = await this.emailVerification.verify(dto.email, dto.code);
+    return this.issueToken(userId);
+  }
 
-    return { token: accessToken };
+  private async issueToken(userId: string) {
+    const token = await this.jwtService.signAsync({ sub: userId });
+    return { token };
   }
 }

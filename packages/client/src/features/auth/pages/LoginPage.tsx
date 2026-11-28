@@ -53,7 +53,7 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // The verify page sends the user here with this mark after a successful verification
+  // A verified user can still log in here if their verification session failed.
   const justVerified =
     (location.state as { verified?: boolean } | null)?.verified === true;
 

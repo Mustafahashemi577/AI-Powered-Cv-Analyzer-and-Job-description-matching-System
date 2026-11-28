@@ -83,29 +83,35 @@ export class EmailVerificationService {
     if (!user || user.deletedAt || user.verifiedAt || !verification) {
       throw invalid;
     }
-    if (verification.expiresAt.getTime() < Date.now()) throw invalid;
-
-    // Count this try first. If many requests arrive together, each one gets its own number.
-    const { attempts } = await this.prisma.emailVerification.update({
-      where: { userId: user.id },
+    const currentCode = { userId: user.id, codeHash: verification.codeHash };
+    const attempt = await this.prisma.emailVerification.updateMany({
+      where: {
+        ...currentCode,
+        expiresAt: { gt: new Date() },
+        attempts: { lt: MAX_ATTEMPTS },
+      },
       data: { attempts: { increment: 1 } },
-      select: { attempts: true },
     });
-    if (attempts > MAX_ATTEMPTS) throw invalid;
+    if (!attempt.count) throw invalid;
 
     const match = await bcrypt.compare(code, verification.codeHash);
     if (!match) throw invalid;
 
-    // Right code: mark the email as verified and delete the code, in one step
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: user.id },
-        data: { verifiedAt: new Date() },
-      }),
-      this.prisma.emailVerification.delete({ where: { userId: user.id } }),
-    ]);
+    // Only one request can consume this code, even if it is resent or submitted twice.
+    await this.prisma.$transaction(async (tx) => {
+      const consumed = await tx.emailVerification.deleteMany({
+        where: { ...currentCode, expiresAt: { gt: new Date() } },
+      });
+      if (!consumed.count) throw invalid;
 
-    return { message: 'Email verified' };
+      const verified = await tx.user.updateMany({
+        where: { id: user.id, verifiedAt: null, deletedAt: null },
+        data: { verifiedAt: new Date() },
+      });
+      if (!verified.count) throw invalid;
+    });
+
+    return user.id;
   }
 
   // Sends a new code to an email that is waiting for verification
