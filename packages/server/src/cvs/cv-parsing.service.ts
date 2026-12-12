@@ -7,7 +7,6 @@ import { cleanCvText } from './clean-cv-text';
 import { CV_INSTRUCTIONS } from './cv-instructions';
 import { ParsedCvSchema } from './parsed-cv.schema';
 
-// Keeps a rating inside 0..4
 const clamp = (rating: number) => Math.min(4, Math.max(0, rating));
 
 @Injectable()
@@ -19,7 +18,6 @@ export class CvParsingService implements OnModuleInit {
     private readonly openai: OpenAiService,
   ) {}
 
-  // A server restart interrupts any reading in progress: mark those CVs as failed
   async onModuleInit() {
     await this.prisma.cv.updateMany({
       where: { status: ProcessingStatus.PROCESSING },
@@ -27,7 +25,6 @@ export class CvParsingService implements OnModuleInit {
     });
   }
 
-  // Starts reading the CV in the background. The caller does not wait.
   start(cvId: string) {
     void this.parse(cvId);
   }
@@ -41,15 +38,13 @@ export class CvParsingService implements OnModuleInit {
           user: { select: { firstName: true, lastName: true } },
         },
       });
-      if (!cv) return; // the CV was deleted in the meantime
+      if (!cv) return;
 
-      // 1. Remove the personal details, and note which contact details exist
       const { cleanedText, hasEmail, hasPhone } = cleanCvText(
         cv.extractedText,
         cv.user,
       );
 
-      // 2. Ask the model to read the CV
       const { data } = await this.openai.askForJson({
         schema: ParsedCvSchema,
         schemaName: 'parsed_cv',
@@ -57,7 +52,6 @@ export class CvParsingService implements OnModuleInit {
         input: cleanedText,
       });
 
-      // 3. Calculate the score. Contact information is rated by our code.
       const contactRating =
         hasEmail && hasPhone ? 4 : hasEmail || hasPhone ? 2 : 0;
       const ratings = [
@@ -69,7 +63,6 @@ export class CvParsingService implements OnModuleInit {
       const total = ratings.reduce((sum, rating) => sum + rating, 0);
       const qualityScore = Math.round((total / 16) * 100);
 
-      // 4. Save. "deletedAt: null" makes sure a CV deleted meanwhile is not filled again.
       const parsedData = { ...data, contact: { hasEmail, hasPhone } };
       await this.prisma.cv.updateMany({
         where: { id: cvId, deletedAt: null },

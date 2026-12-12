@@ -38,3 +38,11 @@ export const CAP_TWO_OR_MORE_MISSING = 69;
 export const BAND_STRONG = 80;
 export const BAND_GOOD = 60;
 export const BAND_PARTIAL = 40;
+
+// The caps when the experience is below the years the job asks for.
+// Fewer years than required: the total can never be Strong.
+export const CAP_BELOW_REQUIRED_YEARS = BAND_STRONG - 1;
+// Far fewer years: the CV has less than this share of the required years (0.5 = less than half)
+export const EXPERIENCE_CAP_SHARE = 0.5;
+// ...and then the total can never be Good, so it is Partial at most
+export const CAP_LOW_EXPERIENCE = BAND_GOOD - 1;

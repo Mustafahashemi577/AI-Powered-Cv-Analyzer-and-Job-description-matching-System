@@ -32,7 +32,7 @@ export function useAnalysis(id: string | undefined) {
     queryFn: () => getAnalysis(id ?? ""),
     enabled: id !== undefined,
     refetchInterval: (query) =>
-      query.state.data?.status === "PROCESSING" ? 1500 : false,
+      query.state.data?.status === "PROCESSING" ? 3000 : false,
   });
 
   // When the result is ready, the counters on the CV and job cards

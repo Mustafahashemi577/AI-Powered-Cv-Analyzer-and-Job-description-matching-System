@@ -38,6 +38,7 @@ import {
   scoreSkills,
   skillsRatio,
 } from './scoring/skills';
+
 // The key under which the embedding of a text is kept
 const keyOf = (text: string) => text.trim().toLowerCase();
 
@@ -273,7 +274,7 @@ export class AnalysesService implements OnModuleInit {
 
     await this.prisma.analysis.delete({ where: { id: analysisId } });
   }
-  // The whole analysis, step by step
+
   // The whole analysis, step by step
   private async run(analysisId: string) {
     const startedAt = Date.now();
@@ -383,6 +384,14 @@ export class AnalysesService implements OnModuleInit {
           2
         : null;
 
+      // The years in the CV against the years the job asks for (null when it asks for none).
+      // combineScores uses it to limit the total when the experience is far too short.
+      const requiredYears = job.requiredYears;
+      const experienceGap =
+        requiredYears !== null && isExperienceRequired(requiredYears)
+          ? { candidateYears, requiredYears }
+          : null;
+
       // Put everything together. null = the category does not apply to this job.
       const result = combineScores(
         {
@@ -400,19 +409,22 @@ export class AnalysesService implements OnModuleInit {
             job.extras.length > 0 ? ratingShare(judgement.extras.level) : null,
         },
         countMissingMustHaves(matches),
+        experienceGap,
       );
 
-      // The explanation shown with each category
-      const found = matches.filter(
-        (match) => match.result !== 'MISSING',
+      const exact = matches.filter((match) => match.result === 'EXACT').length;
+      const related = matches.filter(
+        (match) => match.result === 'RELATED',
       ).length;
+      const relatedNote =
+        related > 0 ? `, and ${related} more only match a related skill` : '';
       const details: Record<
         Category,
         { level: number | null; reason: string | null; evidence: string | null }
       > = {
         SKILLS: {
           level: null,
-          reason: `${found} of ${matches.length} skills of the job were found in the CV`,
+          reason: `${exact} of ${matches.length} skills of the job were found in the CV${relatedNote}`,
           evidence: null,
         },
         EXPERIENCE: {
